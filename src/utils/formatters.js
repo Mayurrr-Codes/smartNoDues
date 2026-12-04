@@ -81,6 +81,11 @@ export const STATUS_CONFIG = {
     badge: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/60',
     dot: 'bg-emerald-500',
   },
+  COMPLETED: {
+    label: 'Verified & Closed (Success)',
+    badge: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800/60',
+    dot: 'bg-emerald-500',
+  },
   ARCHIVED: {
     label: 'Archived',
     badge: 'bg-slate-100 text-slate-500 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700',

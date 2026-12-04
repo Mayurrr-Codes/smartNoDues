@@ -18,6 +18,7 @@ import {
   ShieldCheck,
   Sun,
   UserCheck,
+  UserCog,
   UserPlus,
   Users,
   X,
@@ -39,7 +40,8 @@ const BREADCRUMB_MAP = {
   reports: 'Reports & Exports',
   forms: 'No-Dues Forms',
   builder: 'Form Builder',
-  students: 'Student Monitoring',
+  students: 'Student Registration',
+  teachers: 'Teacher Registration',
   certificates: 'Certificates',
 };
 
@@ -63,6 +65,7 @@ export default function DashboardLayout() {
           items: [
             { to: '/hod/dashboard', label: 'Overview', icon: LayoutDashboard },
             { to: '/hod/students', label: 'Student Registration', icon: UserPlus },
+            { to: '/hod/teachers', label: 'Teacher Registration', icon: UserCog },
             { to: '/hod/coordinators', label: 'Coordinator Mgmt', icon: UserCheck },
             { to: '/hod/applications', label: 'Final Approvals & Fees', icon: ShieldCheck },
             { to: '/hod/reports', label: 'Reports & Export', icon: FileSpreadsheet },
@@ -105,8 +108,7 @@ export default function DashboardLayout() {
         title: 'Student Portal',
         items: [
           { to: '/student/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-          { to: '/student/forms', label: 'Released Forms', icon: FilePlus2 },
-          { to: '/student/applications', label: 'My Applications', icon: ClipboardCheck },
+          { to: '/student/applications', label: 'My No-Dues Clearance', icon: ClipboardCheck },
           { to: '/student/certificates', label: 'Certificates', icon: FileCheck2 },
         ],
       },

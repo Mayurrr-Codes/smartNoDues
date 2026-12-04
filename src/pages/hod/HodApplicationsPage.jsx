@@ -2,7 +2,10 @@ import { useEffect, useState } from 'react';
 import {
   AlertCircle,
   CheckCircle2,
+  ClipboardCheck,
   Eye,
+  FileCheck2,
+  Lock,
   PauseCircle,
   Search,
   ShieldCheck,
@@ -47,6 +50,15 @@ export default function HodApplicationsPage() {
   const [actionRemarks, setActionRemarks] = useState('');
   const [submittingAction, setSubmittingAction] = useState(false);
 
+  // Page Tab & HOD Form Verification/Closure
+  const [activeTab, setActiveTab] = useState('applications'); // 'applications' | 'forms'
+  const [hodForms, setHodForms] = useState([]);
+  const [formsLoading, setFormsLoading] = useState(false);
+  const [closeFormTarget, setCloseFormTarget] = useState(null);
+  const [closeFormRemarks, setCloseFormRemarks] = useState('');
+  const [forceClose, setForceClose] = useState(false);
+  const [closingForm, setClosingForm] = useState(false);
+
   const fetchApplications = async () => {
     setLoading(true);
     try {
@@ -71,6 +83,45 @@ export default function HodApplicationsPage() {
   useEffect(() => {
     fetchApplications();
   }, [status, scope, page]);
+
+  const fetchHodForms = async () => {
+    setFormsLoading(true);
+    try {
+      const { data } = await api.get('/hod/forms');
+      setHodForms(data.forms || []);
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+    } finally {
+      setFormsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (activeTab === 'forms') {
+      fetchHodForms();
+    }
+  }, [activeTab]);
+
+  const handleVerifyCloseForm = async (e) => {
+    e.preventDefault();
+    if (!closeFormTarget) return;
+    setClosingForm(true);
+    try {
+      const { data } = await api.post(`/hod/forms/${closeFormTarget._id}/verify-close`, {
+        remarks: closeFormRemarks.trim() || undefined,
+        forceClose,
+      });
+      toast.success(data.message);
+      setCloseFormTarget(null);
+      setCloseFormRemarks('');
+      setForceClose(false);
+      fetchHodForms();
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+    } finally {
+      setClosingForm(false);
+    }
+  };
 
   const openDetail = async (id) => {
     setSelectedId(id);
@@ -141,14 +192,144 @@ export default function HodApplicationsPage() {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-            Final Approvals & Fee Verification
+            Final Approvals, Fees & Form Closure
           </h1>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Verify tuition & institutional fees, inspect subject clearances, and issue final No-Dues
-            certificates.
+            Verify tuition & institutional fees, issue final No-Dues certificates, and verify &
+            close department No-Dues forms.
           </p>
         </div>
       </div>
+
+      {/* Tabs */}
+      <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3 dark:border-slate-800">
+        <button
+          type="button"
+          onClick={() => setActiveTab('applications')}
+          className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${
+            activeTab === 'applications'
+              ? 'bg-indigo-600 text-white shadow-sm'
+              : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
+          }`}
+        >
+          <ClipboardCheck className="h-4 w-4" />
+          Student Applications Queue
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('forms')}
+          className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${
+            activeTab === 'forms'
+              ? 'bg-indigo-600 text-white shadow-sm'
+              : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
+          }`}
+        >
+          <FileCheck2 className="h-4 w-4" />
+          No-Dues Forms (Verify & Close)
+        </button>
+      </div>
+
+      {activeTab === 'forms' && (
+        <div className="space-y-4">
+          {formsLoading ? (
+            <SkeletonTable rows={4} />
+          ) : hodForms.length === 0 ? (
+            <EmptyState
+              icon={FileCheck2}
+              title="No published No-Dues forms yet"
+              description="Once a department coordinator releases a No-Dues form, it will appear here for final HOD verification and closure."
+            />
+          ) : (
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+              {hodForms.map((form) => {
+                const s = form.stats || {};
+                const unresolved =
+                  (s.pending || 0) + (s.underReview || 0) + (s.readyForHod || 0) + (s.onHold || 0);
+                return (
+                  <div key={form._id} className="card-surface flex flex-col justify-between p-5">
+                    <div>
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <span className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+                            {form.department?.name} ({form.department?.code}) • Sem {form.semester}{' '}
+                            ({form.academicYear})
+                          </span>
+                          <h3 className="mt-1 text-base font-bold text-slate-900 dark:text-white">
+                            {form.title}
+                          </h3>
+                          <p className="mt-0.5 text-xs text-slate-500">
+                            Coordinator: {form.createdBy?.name || 'N/A'} • Deadline:{' '}
+                            {formatDate(form.lastSubmissionDate)}
+                          </p>
+                        </div>
+                        <StatusBadge status={form.status} />
+                      </div>
+
+                      <div className="mt-4 grid grid-cols-2 gap-2 rounded-xl bg-slate-50 p-3 text-xs sm:grid-cols-4 dark:bg-slate-800/50">
+                        <div>
+                          <span className="text-slate-400">Students</span>
+                          <p className="font-bold text-slate-900 dark:text-white">{s.total || 0}</p>
+                        </div>
+                        <div>
+                          <span className="text-slate-400">In Progress</span>
+                          <p className="font-bold text-amber-600">
+                            {(s.pending || 0) + (s.underReview || 0) + (s.onHold || 0)}
+                          </p>
+                        </div>
+                        <div>
+                          <span className="text-slate-400">Ready for HOD</span>
+                          <p className="font-bold text-indigo-600">{s.readyForHod || 0}</p>
+                        </div>
+                        <div>
+                          <span className="text-slate-400">Approved</span>
+                          <p className="font-bold text-emerald-600">{s.approved || 0}</p>
+                        </div>
+                      </div>
+
+                      {form.status === 'COMPLETED' && (
+                        <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-xs text-emerald-900 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:text-emerald-200">
+                          <p className="font-semibold">
+                            Verified & Closed by {form.hodVerifiedBy?.name || 'HOD'} on{' '}
+                            {formatDateTime(form.hodVerifiedAt || form.closedAt)}
+                          </p>
+                          {form.hodClosureRemarks && (
+                            <p className="mt-0.5">{form.hodClosureRemarks}</p>
+                          )}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 dark:border-slate-800">
+                      <span className="text-xs text-slate-500">
+                        {unresolved === 0
+                          ? 'All student applications finalized'
+                          : `${unresolved} student(s) still unresolved`}
+                      </span>
+                      {form.status === 'PUBLISHED' && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setCloseFormTarget(form);
+                            setCloseFormRemarks('');
+                            setForceClose(false);
+                          }}
+                          className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
+                        >
+                          <Lock className="h-3.5 w-3.5" />
+                          Verify & Close Form (Success)
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {activeTab === 'applications' && (
+        <>
 
       {/* Filters */}
       <div className="card-surface flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -296,6 +477,75 @@ export default function HodApplicationsPage() {
           )}
         </div>
       )}
+        </>
+      )}
+
+      {/* HOD Verify & Close Form Modal */}
+      <Modal
+        isOpen={Boolean(closeFormTarget)}
+        onClose={() => setCloseFormTarget(null)}
+        title="Verify & Close No-Dues Form"
+        subtitle={closeFormTarget?.title}
+        maxWidth="max-w-md"
+      >
+        <form onSubmit={handleVerifyCloseForm} className="space-y-4">
+          <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+            Only the HOD can perform final verification and close a No-Dues form as{' '}
+            <strong>Completed / Success</strong>.
+          </p>
+
+          {closeFormTarget &&
+            (closeFormTarget.stats?.pending || 0) +
+              (closeFormTarget.stats?.underReview || 0) +
+              (closeFormTarget.stats?.readyForHod || 0) +
+              (closeFormTarget.stats?.onHold || 0) >
+              0 && (
+              <label className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200">
+                <input
+                  type="checkbox"
+                  checked={forceClose}
+                  onChange={(e) => setForceClose(e.target.checked)}
+                  className="mt-0.5 rounded border-amber-400"
+                />
+                <span>
+                  Some student applications are still unresolved. Force-close this form anyway
+                  (remarks required).
+                </span>
+              </label>
+            )}
+
+          <textarea
+            rows={3}
+            required={forceClose}
+            value={closeFormRemarks}
+            onChange={(e) => setCloseFormRemarks(e.target.value)}
+            placeholder={
+              forceClose
+                ? 'Mandatory remarks for closing with unresolved applications...'
+                : 'Optional HOD verification & closure remarks...'
+            }
+            className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-900"
+          />
+
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setCloseFormTarget(null)}
+              className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium dark:border-slate-700"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={closingForm}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+            >
+              <CheckCircle2 className="h-4 w-4" />
+              {closingForm ? 'Closing...' : 'Verify & Close Form'}
+            </button>
+          </div>
+        </form>
+      </Modal>
 
       {/* Application Detail + Fee Verification + HOD Decision Modal */}
       <Modal

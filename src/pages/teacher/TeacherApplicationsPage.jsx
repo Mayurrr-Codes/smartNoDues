@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   CheckCircle2,
   ClipboardCheck,
@@ -7,6 +8,7 @@ import {
   Paperclip,
   RefreshCw,
   Search,
+  X,
   XCircle,
 } from 'lucide-react';
 import api, { getErrorMessage } from '../../services/api';
@@ -19,10 +21,13 @@ import { formatDateTime } from '../../utils/formatters';
 
 export default function TeacherApplicationsPage() {
   const toast = useToast();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const templateIdFilter = searchParams.get('templateId') || '';
+
   const [loading, setLoading] = useState(true);
   const [items, setItems] = useState([]);
   const [pagination, setPagination] = useState({ page: 1, pages: 1, total: 0 });
-  const [status, setStatus] = useState('ALL');
+  const [status, setStatus] = useState(searchParams.get('status') || 'ALL');
   const [category, setCategory] = useState('ALL');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
@@ -40,6 +45,7 @@ export default function TeacherApplicationsPage() {
         params: {
           status,
           category,
+          templateId: templateIdFilter || undefined,
           search: search || undefined,
           page,
           limit: 15,
@@ -56,7 +62,7 @@ export default function TeacherApplicationsPage() {
 
   useEffect(() => {
     loadItems();
-  }, [status, category, page]);
+  }, [status, category, page, templateIdFilter]);
 
   const openVerifyModal = (item) => {
     setActiveItem(item);
@@ -150,7 +156,21 @@ export default function TeacherApplicationsPage() {
           />
         </form>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          {templateIdFilter && (
+            <button
+              type="button"
+              onClick={() => {
+                searchParams.delete('templateId');
+                setSearchParams(searchParams, { replace: true });
+                setPage(1);
+              }}
+              className="inline-flex items-center gap-1 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300"
+            >
+              Filtered by Form
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
           <select
             value={category}
             onChange={(e) => {
@@ -225,7 +245,10 @@ export default function TeacherApplicationsPage() {
                           ? `${item.subjectName} (${item.subjectCode})`
                           : item.departmentName}
                       </p>
-                      <span className="text-[11px] uppercase text-slate-400">{item.category}</span>
+                      <span className="text-[11px] uppercase text-slate-400">
+                        {item.category}
+                        {item.template?.title ? ` • ${item.template.title}` : ''}
+                      </span>
                     </td>
                     <td className="px-4 py-3 text-xs text-slate-600 dark:text-slate-400">
                       {item.requirements?.length || 0} item(s)

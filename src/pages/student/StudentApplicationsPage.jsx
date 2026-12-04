@@ -32,10 +32,10 @@ export default function StudentApplicationsPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-          My No-Dues Applications
+          My No-Dues Clearance
         </h1>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-          Track subject-wise progress, respond to faculty remarks, and view application history.
+          Track subject-wise progress, upload required documents, and monitor final HOD approval.
         </p>
       </div>
 
@@ -44,16 +44,8 @@ export default function StudentApplicationsPage() {
       ) : applications.length === 0 ? (
         <EmptyState
           icon={ClipboardList}
-          title="No applications submitted yet"
-          description="Head over to Released Forms to submit your semester No-Dues application."
-          action={
-            <Link
-              to="/student/forms"
-              className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
-            >
-              Browse Released Forms
-            </Link>
-          }
+          title="No No-Dues clearances assigned yet"
+          description="When your department coordinator releases a No-Dues form for your semester, it will appear here automatically."
         />
       ) : (
         <div className="space-y-4">

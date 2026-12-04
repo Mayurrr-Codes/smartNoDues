@@ -20,6 +20,7 @@ import {
   History,
   ShieldCheck,
   UserCheck,
+  UserCog,
   UserPlus,
   Users,
   XCircle,
@@ -225,6 +226,72 @@ export default function HodDashboardPage() {
               </div>
             </div>
             <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-emerald-600" />
+          </Link>
+        </div>
+      </div>
+
+      {/* Teacher Registration Management Section */}
+      <div className="card-surface p-5 sm:p-6">
+        <div className="mb-4 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+          <div>
+            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+              Teacher Registration Management
+            </h2>
+            <p className="text-xs text-slate-500 dark:text-slate-400">
+              Onboard faculty members individually or in bulk via Excel/CSV/PDF with automated Brevo
+              credential delivery.
+            </p>
+          </div>
+          <Link
+            to="/hod/teachers?tab=history"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+          >
+            <History className="h-3.5 w-3.5" />
+            Registration History →
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <Link
+            to="/hod/teachers?tab=bulk"
+            className="group flex items-start justify-between gap-4 rounded-xl border border-slate-200/90 bg-slate-50/70 p-4 transition hover:border-indigo-300 hover:bg-indigo-50/50 dark:border-slate-800 dark:bg-slate-950/40 dark:hover:border-indigo-700 dark:hover:bg-indigo-950/30"
+          >
+            <div className="flex items-start gap-3.5">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-100 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-400">
+                <FileSpreadsheet className="h-5 w-5" />
+              </div>
+              <div>
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                  Bulk Teacher Registration
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                  Upload .xlsx, .xls, .csv, or .pdf faculty rosters, preview & fix duplicates,
+                  create accounts, and download Excel reports.
+                </p>
+              </div>
+            </div>
+            <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-indigo-600" />
+          </Link>
+
+          <Link
+            to="/hod/teachers?tab=single"
+            className="group flex items-start justify-between gap-4 rounded-xl border border-slate-200/90 bg-slate-50/70 p-4 transition hover:border-indigo-300 hover:bg-indigo-50/50 dark:border-slate-800 dark:bg-slate-950/40 dark:hover:border-indigo-700 dark:hover:bg-indigo-950/30"
+          >
+            <div className="flex items-start gap-3.5">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-600 dark:bg-blue-950 dark:text-blue-400">
+                <UserCog className="h-5 w-5" />
+              </div>
+              <div>
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+                  Single Teacher Registration
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                  Register an individual faculty member with Employee ID, secure temporary password,
+                  and instant Brevo email delivery.
+                </p>
+              </div>
+            </div>
+            <ArrowRight className="mt-1 h-4 w-4 shrink-0 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-blue-600" />
           </Link>
         </div>
       </div>

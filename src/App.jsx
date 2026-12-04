@@ -15,6 +15,7 @@ import HodCoordinatorsPage from './pages/hod/HodCoordinatorsPage';
 import HodApplicationsPage from './pages/hod/HodApplicationsPage';
 import HodReportsPage from './pages/hod/HodReportsPage';
 import HodStudentRegistrationPage from './pages/hod/HodStudentRegistrationPage';
+import HodTeacherRegistrationPage from './pages/hod/HodTeacherRegistrationPage';
 
 import CoordinatorDashboardPage from './pages/coordinator/CoordinatorDashboardPage';
 import CoordinatorFormsPage from './pages/coordinator/CoordinatorFormsPage';
@@ -60,6 +61,7 @@ export default function App() {
                   <Route element={<DashboardLayout />}>
                     <Route path="/hod/dashboard" element={<HodDashboardPage />} />
                     <Route path="/hod/students" element={<HodStudentRegistrationPage />} />
+                    <Route path="/hod/teachers" element={<HodTeacherRegistrationPage />} />
                     <Route path="/hod/coordinators" element={<HodCoordinatorsPage />} />
                     <Route path="/hod/applications" element={<HodApplicationsPage />} />
                     <Route path="/hod/reports" element={<HodReportsPage />} />

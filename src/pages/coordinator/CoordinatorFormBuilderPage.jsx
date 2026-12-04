@@ -48,6 +48,8 @@ export default function CoordinatorFormBuilderPage() {
     teachers: [],
     verifiers: [],
     subjects: [],
+    studentCountsBySemester: {},
+    totalDeptStudents: 0,
   });
 
   // Form State
@@ -56,6 +58,8 @@ export default function CoordinatorFormBuilderPage() {
   const [department, setDepartment] = useState('');
   const [academicYear, setAcademicYear] = useState('2025-2026');
   const [semester, setSemester] = useState(6);
+  const [targetAllSemesters, setTargetAllSemesters] = useState(true);
+  const [eligibleSemesters, setEligibleSemesters] = useState([1, 2, 3, 4, 5, 6, 7, 8]);
   const [startDate, setStartDate] = useState(() => new Date().toISOString().split('T')[0]);
   const [lastSubmissionDate, setLastSubmissionDate] = useState(() => {
     const d = new Date();
@@ -107,6 +111,11 @@ export default function CoordinatorFormBuilderPage() {
           setLastSubmissionDate(new Date(f.lastSubmissionDate).toISOString().split('T')[0]);
           setMinAttendance(f.eligibility?.minAttendance ?? 75);
           setBatch(f.eligibility?.batch || 'Regular');
+          const sems = f.eligibility?.semesters?.length
+            ? f.eligibility.semesters
+            : [f.semester];
+          setEligibleSemesters(sems);
+          setTargetAllSemesters(sems.length >= 8);
           setInstructions(f.instructions || '');
           setSubjects(f.subjects || []);
           setDepartmentClearances(f.departmentClearances || []);
@@ -173,6 +182,8 @@ export default function CoordinatorFormBuilderPage() {
         ...prev,
         teachers: res.data.teachers,
         subjects: res.data.subjects,
+        studentCountsBySemester: res.data.studentCountsBySemester || {},
+        totalDeptStudents: res.data.totalDeptStudents || 0,
       }));
     } catch {
       // ignore
@@ -355,7 +366,11 @@ export default function CoordinatorFormBuilderPage() {
         startDate,
         lastSubmissionDate,
         eligibility: {
-          semesters: [Number(semester)],
+          semesters: targetAllSemesters
+            ? [1, 2, 3, 4, 5, 6, 7, 8]
+            : eligibleSemesters.length
+            ? eligibleSemesters
+            : [Number(semester)],
           minAttendance: Number(minAttendance) || 75,
           batch,
         },
@@ -520,6 +535,60 @@ export default function CoordinatorFormBuilderPage() {
                 placeholder="e.g., 2023-2027 Regular"
                 className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm dark:border-slate-700 dark:bg-slate-900"
               />
+            </div>
+
+            <div className="sm:col-span-2 rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/40">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <label className="flex items-center gap-2.5 text-xs font-semibold text-slate-800 dark:text-slate-100">
+                  <input
+                    type="checkbox"
+                    checked={targetAllSemesters}
+                    onChange={(e) => {
+                      const checked = e.target.checked;
+                      setTargetAllSemesters(checked);
+                      if (checked) {
+                        setEligibleSemesters([1, 2, 3, 4, 5, 6, 7, 8]);
+                      } else {
+                        setEligibleSemesters([Number(semester)]);
+                      }
+                    }}
+                    className="h-4 w-4 rounded border-slate-300 text-indigo-600"
+                  />
+                  Send to all active students in this department (Semesters 1–8)
+                </label>
+                <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+                  {resources.totalDeptStudents || 0} student(s) in department
+                </span>
+              </div>
+
+              {!targetAllSemesters && (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {[1, 2, 3, 4, 5, 6, 7, 8].map((semNum) => {
+                    const active = eligibleSemesters.includes(semNum);
+                    const count = resources.studentCountsBySemester?.[semNum] || 0;
+                    return (
+                      <button
+                        key={semNum}
+                        type="button"
+                        onClick={() =>
+                          setEligibleSemesters((prev) =>
+                            prev.includes(semNum)
+                              ? prev.filter((s) => s !== semNum)
+                              : [...prev, semNum].sort((a, b) => a - b)
+                          )
+                        }
+                        className={`rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
+                          active
+                            ? 'border-indigo-600 bg-indigo-600 text-white'
+                            : 'border-slate-200 bg-white text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
+                        }`}
+                      >
+                        Sem {semNum} ({count})
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
             <div className="sm:col-span-2">

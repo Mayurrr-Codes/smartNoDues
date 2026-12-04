@@ -47,8 +47,6 @@ export default function StudentDashboardPage() {
   const releasedForms = data?.releasedForms || [];
   const certificates = data?.certificates || [];
 
-  const pendingFormsCount = releasedForms.filter((f) => !f.alreadyApplied).length;
-
   return (
     <div className="space-y-6">
       {/* Header + Student Profile Strip */}
@@ -72,20 +70,20 @@ export default function StudentDashboardPage() {
         </div>
 
         <div className="flex flex-wrap gap-2.5">
-          {pendingFormsCount > 0 && (
+          {primaryApp && (
             <Link
-              to="/student/forms"
+              to={`/student/applications/${primaryApp._id}`}
               className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700"
             >
-              <FilePlus2 className="h-4 w-4" />
-              Apply Available Form ({pendingFormsCount})
+              Open Clearance Tracker
+              <ArrowRight className="h-4 w-4" />
             </Link>
           )}
           <Link
             to="/student/applications"
             className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
           >
-            Application History
+            All Clearances
           </Link>
         </div>
       </div>
@@ -93,9 +91,9 @@ export default function StudentDashboardPage() {
       {/* KPI Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
-          title="Released Forms"
-          value={releasedForms.length}
-          subtitle={`${pendingFormsCount} ready to submit`}
+          title="Assigned No-Dues Forms"
+          value={applications.length}
+          subtitle={`${releasedForms.length} active department form(s)`}
           icon={FilePlus2}
           accent="blue"
         />
@@ -221,22 +219,12 @@ export default function StudentDashboardPage() {
       ) : (
         <div className="card-surface p-8 text-center">
           <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-            No Active No-Dues Application Submitted Yet
+            No No-Dues Forms Released Yet
           </h2>
           <p className="mt-1 text-sm text-slate-500">
-            {pendingFormsCount > 0
-              ? `You have ${pendingFormsCount} released No-Dues form(s) available for Semester ${profile.semester}.`
-              : 'No No-Dues forms have been released for your semester yet.'}
+            When your department coordinator releases a No-Dues form for Semester {profile.semester},
+            it will appear here automatically and you will receive a notification.
           </p>
-          {pendingFormsCount > 0 && (
-            <Link
-              to="/student/forms"
-              className="mt-4 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
-            >
-              View Released Forms
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          )}
         </div>
       )}
     </div>

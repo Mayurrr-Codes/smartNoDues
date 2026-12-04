@@ -174,14 +174,26 @@ export default function CoordinatorFormsPage() {
                   </>
                 )}
 
-                {['DRAFT', 'PUBLISHED'].includes(form.status) && (
+                {form.status === 'DRAFT' && (
                   <button
                     onClick={() => setArchiveTarget(form)}
                     className="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:border-rose-900 dark:text-rose-400"
                   >
                     <Archive className="h-3.5 w-3.5" />
-                    Archive
+                    Archive Draft
                   </button>
+                )}
+
+                {form.status === 'PUBLISHED' && (
+                  <span className="rounded-lg bg-amber-50 px-2.5 py-1 text-[11px] font-medium text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">
+                    Pending HOD Verification & Closure
+                  </span>
+                )}
+
+                {form.status === 'COMPLETED' && (
+                  <span className="rounded-lg bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300">
+                    Verified & Closed by HOD
+                  </span>
                 )}
               </div>
             </div>
@@ -286,8 +298,8 @@ export default function CoordinatorFormsPage() {
         onConfirm={handleRelease}
         loading={actionLoading}
         title="Release No-Dues Form"
-        confirmLabel="Publish & Notify Students"
-        message={`Publishing "${releaseTarget?.title}" will make it immediately visible to all eligible Semester ${releaseTarget?.semester} students and send notifications. Once published, it cannot be edited directly.`}
+        confirmLabel="Publish & Auto-Notify All"
+        message={`Publishing "${releaseTarget?.title}" will automatically create No-Dues clearance trackers for all eligible Semester ${releaseTarget?.semester} students, notify them directly, and notify all assigned subject teachers & department verifiers.`}
       />
 
       <ConfirmDialog
