@@ -1,0 +1,593 @@
+import { useEffect, useState } from 'react';
+import {
+  AlertCircle,
+  CheckCircle2,
+  Eye,
+  PauseCircle,
+  Search,
+  ShieldCheck,
+  Wallet,
+  XCircle,
+} from 'lucide-react';
+import api, { getErrorMessage } from '../../services/api';
+import { useToast } from '../../context/ToastContext';
+import StatusBadge from '../../components/ui/StatusBadge';
+import ProgressBar from '../../components/ui/ProgressBar';
+import { Modal } from '../../components/ui/Modal';
+import EmptyState from '../../components/ui/EmptyState';
+import { SkeletonTable } from '../../components/ui/Skeleton';
+import { formatDate, formatDateTime } from '../../utils/formatters';
+
+export default function HodApplicationsPage() {
+  const toast = useToast();
+  const [loading, setLoading] = useState(true);
+  const [applications, setApplications] = useState([]);
+  const [pagination, setPagination] = useState({ page: 1, pages: 1, total: 0 });
+
+  // Filters
+  const [status, setStatus] = useState('ALL');
+  const [scope, setScope] = useState('hod_queue');
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+
+  // Detail modal
+  const [selectedId, setSelectedId] = useState(null);
+  const [detail, setDetail] = useState(null);
+  const [detailLoading, setDetailLoading] = useState(false);
+
+  // Fee Form
+  const [feeStatus, setFeeStatus] = useState('Under Verification');
+  const [amountDue, setAmountDue] = useState(0);
+  const [receiptNumber, setReceiptNumber] = useState('');
+  const [feeRemarks, setFeeRemarks] = useState('');
+  const [savingFee, setSavingFee] = useState(false);
+
+  // HOD Action Modal (Approve / Hold / Reject)
+  const [actionMode, setActionMode] = useState(null); // 'approve' | 'hold' | 'reject'
+  const [actionRemarks, setActionRemarks] = useState('');
+  const [submittingAction, setSubmittingAction] = useState(false);
+
+  const fetchApplications = async () => {
+    setLoading(true);
+    try {
+      const { data } = await api.get('/hod/applications', {
+        params: {
+          status,
+          scope,
+          search: search || undefined,
+          page,
+          limit: 12,
+        },
+      });
+      setApplications(data.applications || []);
+      setPagination(data.pagination || { page: 1, pages: 1, total: 0 });
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchApplications();
+  }, [status, scope, page]);
+
+  const openDetail = async (id) => {
+    setSelectedId(id);
+    setDetailLoading(true);
+    try {
+      const { data } = await api.get(`/hod/applications/${id}`);
+      setDetail(data);
+      setFeeStatus(data.feeVerification?.status || 'Under Verification');
+      setAmountDue(data.feeVerification?.amountDue || 0);
+      setReceiptNumber(data.feeVerification?.receiptNumber || '');
+      setFeeRemarks(data.feeVerification?.remarks || '');
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+      setSelectedId(null);
+    } finally {
+      setDetailLoading(false);
+    }
+  };
+
+  const handleUpdateFee = async (e) => {
+    e.preventDefault();
+    if (!selectedId) return;
+    setSavingFee(true);
+    try {
+      const { data } = await api.put(`/hod/applications/${selectedId}/fee`, {
+        status: feeStatus,
+        amountDue: Number(amountDue) || 0,
+        receiptNumber,
+        remarks: feeRemarks,
+      });
+      toast.success(data.message);
+      await openDetail(selectedId);
+      fetchApplications();
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+    } finally {
+      setSavingFee(false);
+    }
+  };
+
+  const handleHodDecision = async (e) => {
+    e.preventDefault();
+    if (!selectedId || !actionMode) return;
+    setSubmittingAction(true);
+    try {
+      const { data } = await api.post(`/hod/applications/${selectedId}/${actionMode}`, {
+        remarks: actionRemarks,
+      });
+      toast.success(data.message);
+      setActionMode(null);
+      setActionRemarks('');
+      await openDetail(selectedId);
+      fetchApplications();
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+    } finally {
+      setSubmittingAction(false);
+    }
+  };
+
+  const allClearancesApproved =
+    detail?.clearanceItems?.length > 0 &&
+    detail.clearanceItems.every((c) => c.status === 'APPROVED');
+  const feesPaid = detail?.feeVerification?.status === 'Paid';
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+            Final Approvals & Fee Verification
+          </h1>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+            Verify tuition & institutional fees, inspect subject clearances, and issue final No-Dues
+            certificates.
+          </p>
+        </div>
+      </div>
+
+      {/* Filters */}
+      <div className="card-surface flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            setPage(1);
+            fetchApplications();
+          }}
+          className="relative flex-1 sm:max-w-xs"
+        >
+          <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search student, enrollment, app #..."
+            className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-900"
+          />
+        </form>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={scope}
+            onChange={(e) => {
+              setScope(e.target.value);
+              setPage(1);
+            }}
+            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
+          >
+            <option value="hod_queue">HOD Queue (Ready / Hold / Done)</option>
+            <option value="all">All Applications (Incl. In-Progress)</option>
+          </select>
+
+          <select
+            value={status}
+            onChange={(e) => {
+              setStatus(e.target.value);
+              setPage(1);
+            }}
+            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
+          >
+            <option value="ALL">All Statuses</option>
+            <option value="READY_FOR_HOD">Ready for HOD</option>
+            <option value="ON_HOLD">On Hold</option>
+            <option value="APPROVED">Approved</option>
+            <option value="REJECTED">Rejected</option>
+            <option value="UNDER_REVIEW">Under Review</option>
+            <option value="PENDING">Pending</option>
+          </select>
+        </div>
+      </div>
+
+      {loading ? (
+        <SkeletonTable rows={6} />
+      ) : applications.length === 0 ? (
+        <EmptyState
+          icon={ShieldCheck}
+          title="No applications match this filter"
+          description="Applications appear in the HOD queue automatically once all teachers and departments approve their clearances."
+        />
+      ) : (
+        <div className="card-surface overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-slate-200 bg-slate-50/70 text-xs uppercase text-slate-500 dark:border-slate-800 dark:bg-slate-800/50">
+                <tr>
+                  <th className="px-4 py-3">Application</th>
+                  <th className="px-4 py-3">Student</th>
+                  <th className="px-4 py-3">Dept / Sem</th>
+                  <th className="px-4 py-3">Clearance Progress</th>
+                  <th className="px-4 py-3">Fee Status</th>
+                  <th className="px-4 py-3">Status</th>
+                  <th className="px-4 py-3 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                {applications.map((app) => (
+                  <tr key={app._id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/30">
+                    <td className="px-4 py-3">
+                      <p className="font-mono text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+                        {app.applicationNumber}
+                      </p>
+                      <p className="text-[11px] text-slate-400">{formatDate(app.submittedAt)}</p>
+                    </td>
+                    <td className="px-4 py-3">
+                      <p className="font-semibold text-slate-900 dark:text-white">
+                        {app.student?.name}
+                      </p>
+                      <p className="font-mono text-xs text-slate-500">
+                        {app.student?.enrollmentNumber}
+                      </p>
+                    </td>
+                    <td className="px-4 py-3">
+                      <span className="font-medium">{app.department?.code}</span> • Sem {app.semester}
+                      <p className="text-xs text-slate-400">{app.academicYear}</p>
+                    </td>
+                    <td className="w-40 px-4 py-3">
+                      <ProgressBar value={app.overallProgress} size="sm" />
+                    </td>
+                    <td className="px-4 py-3">
+                      <StatusBadge status={app.feeVerification?.status || 'Under Verification'} />
+                    </td>
+                    <td className="px-4 py-3">
+                      <StatusBadge status={app.status} />
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <button
+                        onClick={() => openDetail(app._id)}
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-600 dark:bg-indigo-600 dark:hover:bg-indigo-700"
+                      >
+                        <Eye className="h-3.5 w-3.5" />
+                        Inspect
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Pagination */}
+          {pagination.pages > 1 && (
+            <div className="flex items-center justify-between border-t border-slate-100 px-4 py-3 text-xs text-slate-500 dark:border-slate-800">
+              <span>
+                Page {pagination.page} of {pagination.pages} ({pagination.total} records)
+              </span>
+              <div className="flex gap-2">
+                <button
+                  disabled={page <= 1}
+                  onClick={() => setPage((p) => p - 1)}
+                  className="rounded-lg border border-slate-200 px-3 py-1 disabled:opacity-40 dark:border-slate-700"
+                >
+                  Prev
+                </button>
+                <button
+                  disabled={page >= pagination.pages}
+                  onClick={() => setPage((p) => p + 1)}
+                  className="rounded-lg border border-slate-200 px-3 py-1 disabled:opacity-40 dark:border-slate-700"
+                >
+                  Next
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Application Detail + Fee Verification + HOD Decision Modal */}
+      <Modal
+        isOpen={Boolean(selectedId)}
+        onClose={() => {
+          setSelectedId(null);
+          setDetail(null);
+        }}
+        title={detail?.application?.applicationNumber || 'Inspect Application'}
+        subtitle={
+          detail?.application
+            ? `${detail.application.student?.name} (${detail.application.student?.enrollmentNumber}) • ${detail.application.department?.name} Sem ${detail.application.semester}`
+            : ''
+        }
+        maxWidth="max-w-4xl"
+      >
+        {detailLoading || !detail ? (
+          <div className="py-10 text-center text-sm text-slate-500">Loading application dossier...</div>
+        ) : (
+          <div className="space-y-6">
+            {/* Status Banner */}
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-800/40">
+              <div className="flex items-center gap-3">
+                <StatusBadge status={detail.application.status} />
+                <span className="text-xs text-slate-500">
+                  Progress: <strong>{detail.application.overallProgress}%</strong>
+                </span>
+              </div>
+              {detail.application.certificate && (
+                <span className="font-mono text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                  Cert ID: {detail.application.certificate.certificateId}
+                </span>
+              )}
+            </div>
+
+            {/* Subject & Department Clearances */}
+            <div>
+              <h4 className="mb-2.5 text-sm font-semibold text-slate-900 dark:text-white">
+                Subject & Department Clearances ({detail.clearanceItems.length})
+              </h4>
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                {detail.clearanceItems.map((item) => (
+                  <div
+                    key={item._id}
+                    className="rounded-xl border border-slate-200 p-3 dark:border-slate-800"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                          {item.category === 'SUBJECT'
+                            ? `${item.subjectName} (${item.subjectCode})`
+                            : item.departmentName}
+                        </p>
+                        <p className="text-xs text-slate-500">
+                          Verifier: {item.verifier?.name}
+                        </p>
+                      </div>
+                      <StatusBadge status={item.status} />
+                    </div>
+                    {item.remarks && (
+                      <p className="mt-2 rounded-lg bg-slate-50 px-2.5 py-1.5 text-xs text-slate-600 dark:bg-slate-800/60 dark:text-slate-300">
+                        “{item.remarks}”
+                      </p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Fee Verification Box */}
+            <form
+              onSubmit={handleUpdateFee}
+              className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-900/60"
+            >
+              <div className="mb-3 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Wallet className="h-4.5 w-4.5 text-indigo-600" />
+                  <h4 className="text-sm font-semibold text-slate-900 dark:text-white">
+                    Institutional Fee Verification
+                  </h4>
+                </div>
+                <StatusBadge status={detail.feeVerification?.status || 'Under Verification'} />
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">
+                    Fee Status
+                  </label>
+                  <select
+                    value={feeStatus}
+                    onChange={(e) => setFeeStatus(e.target.value)}
+                    disabled={detail.application.status === 'APPROVED'}
+                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
+                  >
+                    <option value="Paid">Paid</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Under Verification">Under Verification</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">
+                    Amount Due (₹)
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={amountDue}
+                    onChange={(e) => setAmountDue(e.target.value)}
+                    disabled={detail.application.status === 'APPROVED'}
+                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">
+                    Receipt Number
+                  </label>
+                  <input
+                    type="text"
+                    value={receiptNumber}
+                    onChange={(e) => setReceiptNumber(e.target.value)}
+                    disabled={detail.application.status === 'APPROVED'}
+                    placeholder="RCPT-..."
+                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
+                  />
+                </div>
+              </div>
+
+              <div className="mt-3 flex flex-col gap-3 sm:flex-row">
+                <input
+                  type="text"
+                  value={feeRemarks}
+                  onChange={(e) => setFeeRemarks(e.target.value)}
+                  disabled={detail.application.status === 'APPROVED'}
+                  placeholder="Fee verification remarks (visible to student)"
+                  className="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
+                />
+                {detail.application.status !== 'APPROVED' && (
+                  <button
+                    type="submit"
+                    disabled={savingFee}
+                    className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-600 disabled:opacity-60 dark:bg-indigo-600"
+                  >
+                    {savingFee ? 'Updating...' : 'Save Fee Status'}
+                  </button>
+                )}
+              </div>
+            </form>
+
+            {/* HOD Final Action Controls */}
+            {detail.application.status !== 'APPROVED' && (
+              <div className="space-y-3 border-t border-slate-200 pt-4 dark:border-slate-800">
+                {(!allClearancesApproved || !feesPaid) && (
+                  <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-300">
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                    <div>
+                      <p className="font-semibold">Final Approval Prerequisites</p>
+                      <ul className="mt-1 list-disc pl-4">
+                        {!allClearancesApproved && (
+                          <li>All subject & department clearances must be approved first.</li>
+                        )}
+                        {!feesPaid && (
+                          <li>
+                            Fee status must be verified as <strong>Paid</strong> before final
+                            approval.
+                          </li>
+                        )}
+                      </ul>
+                    </div>
+                  </div>
+                )}
+
+                <div className="flex flex-wrap justify-end gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActionMode('reject');
+                      setActionRemarks('');
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 px-4 py-2 text-sm font-semibold text-rose-600 hover:bg-rose-50 dark:border-rose-900 dark:text-rose-400"
+                  >
+                    <XCircle className="h-4 w-4" />
+                    Reject
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setActionMode('hold');
+                      setActionRemarks('');
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-orange-200 px-4 py-2 text-sm font-semibold text-orange-600 hover:bg-orange-50 dark:border-orange-900 dark:text-orange-400"
+                  >
+                    <PauseCircle className="h-4 w-4" />
+                    Put On Hold
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!allClearancesApproved || !feesPaid}
+                    onClick={() => {
+                      setActionMode('approve');
+                      setActionRemarks('All academic clearances and institutional fees verified.');
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-45"
+                  >
+                    <CheckCircle2 className="h-4 w-4" />
+                    Approve & Issue Certificate
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Approval History */}
+            {detail.logs?.length > 0 && (
+              <div className="border-t border-slate-200 pt-4 dark:border-slate-800">
+                <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  Audit Timeline
+                </h4>
+                <div className="space-y-2 max-h-44 overflow-y-auto">
+                  {detail.logs.map((l) => (
+                    <div key={l._id} className="flex items-start justify-between text-xs">
+                      <div>
+                        <span className="font-semibold text-slate-800 dark:text-slate-200">
+                          {l.actorName}
+                        </span>{' '}
+                        <span className="text-slate-500">({l.action.replace(/_/g, ' ')})</span>
+                        {l.remarks && <p className="text-slate-500">{l.remarks}</p>}
+                      </div>
+                      <span className="text-slate-400">{formatDateTime(l.createdAt)}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </Modal>
+
+      {/* HOD Decision Remark Modal */}
+      <Modal
+        isOpen={Boolean(actionMode)}
+        onClose={() => setActionMode(null)}
+        title={
+          actionMode === 'approve'
+            ? 'Confirm Final No-Dues Approval'
+            : actionMode === 'hold'
+            ? 'Put Application On Hold'
+            : 'Reject No-Dues Application'
+        }
+        maxWidth="max-w-md"
+      >
+        <form onSubmit={handleHodDecision} className="space-y-4">
+          <p className="text-xs text-slate-500">
+            {actionMode === 'approve'
+              ? 'Approving will immediately generate a signed digital PDF certificate with QR verification.'
+              : 'Provide clear remarks for the student. All previous teacher clearances will remain intact.'}
+          </p>
+          <textarea
+            rows={3}
+            required={actionMode !== 'approve'}
+            value={actionRemarks}
+            onChange={(e) => setActionRemarks(e.target.value)}
+            placeholder={
+              actionMode === 'approve'
+                ? 'Optional approval remarks...'
+                : 'Mandatory reason (e.g., Pending caution deposit / library fine)...'
+            }
+            className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-900"
+          />
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setActionMode(null)}
+              className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium dark:border-slate-700"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={submittingAction}
+              className={`rounded-xl px-4 py-2 text-sm font-semibold text-white ${
+                actionMode === 'approve'
+                  ? 'bg-emerald-600 hover:bg-emerald-700'
+                  : actionMode === 'hold'
+                  ? 'bg-orange-600 hover:bg-orange-700'
+                  : 'bg-rose-600 hover:bg-rose-700'
+              }`}
+            >
+              {submittingAction ? 'Processing...' : 'Confirm'}
+            </button>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+}
