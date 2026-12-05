@@ -6,16 +6,19 @@ import {
   CheckCircle2,
   Eye,
   EyeOff,
+  KeyRound,
   Lock,
   Mail,
+  RefreshCw,
   ShieldCheck,
   Sparkles,
   UserPlus,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
-import { getErrorMessage } from '../../services/api';
+import api, { getErrorMessage } from '../../services/api';
 import { usePageGsap } from '../../utils/animations';
+import { Modal } from '../../components/ui/Modal';
 
 export default function LoginPage() {
   const { user, login, getDefaultRoute } = useAuth();
@@ -24,6 +27,16 @@ export default function LoginPage() {
   const containerRef = useRef(null);
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+
+  // Forgot Password OTP Flow
+  const [forgotOpen, setForgotOpen] = useState(false);
+  const [forgotStep, setForgotStep] = useState(1); // 1: email, 2: otp, 3: new password
+  const [forgotEmail, setForgotEmail] = useState('');
+  const [forgotOtp, setForgotOtp] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [forgotLoading, setForgotLoading] = useState(false);
 
   usePageGsap(containerRef, []);
 
@@ -49,6 +62,75 @@ export default function LoginPage() {
       toast.error(getErrorMessage(err, 'Invalid credentials.'));
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const openForgotModal = () => {
+    setForgotStep(1);
+    setForgotOtp('');
+    setNewPassword('');
+    setConfirmPassword('');
+    setForgotOpen(true);
+  };
+
+  const handleSendResetOtp = async (e) => {
+    e.preventDefault();
+    if (!forgotEmail.trim()) {
+      return toast.error('Please enter your registered email.');
+    }
+    setForgotLoading(true);
+    try {
+      await api.post('/auth/forgot-password/send-otp', { email: forgotEmail.trim() });
+      toast.success('OTP sent to your registered email.');
+      setForgotStep(2);
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Failed to send reset OTP.'));
+    } finally {
+      setForgotLoading(false);
+    }
+  };
+
+  const handleVerifyResetOtp = async (e) => {
+    e.preventDefault();
+    if (!/^\d{6}$/.test(forgotOtp.trim())) {
+      return toast.error('Please enter the 6-digit OTP.');
+    }
+    setForgotLoading(true);
+    try {
+      await api.post('/auth/forgot-password/verify-otp', {
+        email: forgotEmail.trim(),
+        otp: forgotOtp.trim(),
+      });
+      toast.success('OTP verified. Set your new password.');
+      setForgotStep(3);
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Invalid or expired OTP.'));
+    } finally {
+      setForgotLoading(false);
+    }
+  };
+
+  const handleResetPassword = async (e) => {
+    e.preventDefault();
+    if (newPassword.length < 6) {
+      return toast.error('New password must be at least 6 characters.');
+    }
+    if (newPassword !== confirmPassword) {
+      return toast.error('Passwords do not match.');
+    }
+    setForgotLoading(true);
+    try {
+      await api.post('/auth/forgot-password/reset', {
+        email: forgotEmail.trim(),
+        otp: forgotOtp.trim(),
+        newPassword,
+      });
+      toast.success('Password reset successfully! Please sign in.');
+      setForgotOpen(false);
+    } catch (err) {
+      toast.error(getErrorMessage(err, 'Failed to reset password.'));
+    } finally {
+      setForgotLoading(false);
     }
   };
 
@@ -102,7 +184,7 @@ export default function LoginPage() {
             ].map((feat) => (
               <div
                 key={feat}
-                className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2"
+                className="gsap-stagger-item flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-2"
               >
                 <CheckCircle2 className="h-4 w-4 shrink-0 text-[#DFB9C7]" />
                 <span>{feat}</span>
@@ -175,9 +257,18 @@ export default function LoginPage() {
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[#5B1835] dark:text-[#DFB9C7]">
-                  Password
-                </label>
+                <div className="mb-1.5 flex items-center justify-between">
+                  <label className="block text-xs font-semibold uppercase tracking-wide text-[#5B1835] dark:text-[#DFB9C7]">
+                    Password
+                  </label>
+                  <button
+                    type="button"
+                    onClick={openForgotModal}
+                    className="text-xs font-semibold text-[#7B294B] transition hover:text-[#5B1835] hover:underline dark:text-[#DFB9C7]"
+                  >
+                    Forgot password?
+                  </button>
+                </div>
                 <div className="relative">
                   <Lock className="absolute left-3.5 top-3 h-4.5 w-4.5 text-[#81747C]" />
                   <input
@@ -216,21 +307,21 @@ export default function LoginPage() {
           </div>
 
           {/* HOD Registration Link */}
-          <div className="mt-7 rounded-2xl border border-amber-200/80 bg-amber-50/60 p-4 dark:border-slate-800 dark:bg-slate-900">
+          <div className="gsap-stagger-item mt-7 rounded-2xl border border-[#EADCE2] bg-[#F5E9ED]/70 p-4 dark:border-[#3A222D] dark:bg-[#1B0E14]">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <p className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                <p className="text-xs font-bold text-[#29232A] dark:text-white">
                   New Head of Department?
                 </p>
-                <p className="mt-0.5 text-[11px] text-slate-600 dark:text-slate-400">
-                  Self-registration is available exclusively for HOD accounts.
+                <p className="mt-0.5 text-[11px] text-[#81747C] dark:text-[#C9B7BF]">
+                  Self-registration with email OTP verification for HOD accounts.
                 </p>
               </div>
               <Link
                 to="/register-hod"
-                className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-amber-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-900 shadow-2xs transition hover:bg-amber-100/70 dark:border-amber-700 dark:bg-slate-800 dark:text-amber-300"
+                className="btn-soft shrink-0"
               >
-                <UserPlus className="h-3.5 w-3.5 text-amber-700 dark:text-amber-300" />
+                <UserPlus className="h-3.5 w-3.5" />
                 HOD Registration
               </Link>
             </div>
@@ -239,13 +330,171 @@ export default function LoginPage() {
           <div className="mt-5 text-center lg:hidden">
             <Link
               to="/verify"
-              className="text-xs font-medium text-amber-800 hover:underline dark:text-amber-300"
+              className="text-xs font-medium text-[#5B1835] hover:underline dark:text-[#DFB9C7]"
             >
               Verify a Digital No-Dues Certificate →
             </Link>
           </div>
         </div>
       </div>
+
+      {/* Forgot Password OTP Modal */}
+      <Modal
+        isOpen={forgotOpen}
+        onClose={() => !forgotLoading && setForgotOpen(false)}
+        title="Reset Your Password"
+        subtitle="Verify your email with a 6-digit OTP to set a new password."
+        maxWidth="max-w-md"
+      >
+        <div className="space-y-4">
+          <div className="flex items-center gap-2">
+            {[1, 2, 3].map((step) => (
+              <div key={step} className="flex flex-1 items-center gap-1.5">
+                <div
+                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold transition ${
+                    forgotStep >= step
+                      ? 'bg-[#5B1835] text-white'
+                      : 'bg-[#F5E9ED] text-[#81747C] dark:bg-[#2E1520]'
+                  }`}
+                >
+                  {step}
+                </div>
+                <div
+                  className={`h-1 flex-1 rounded-full transition ${
+                    forgotStep > step ? 'bg-[#5B1835]' : 'bg-[#EADCE2] dark:bg-[#3A222D]'
+                  }`}
+                />
+              </div>
+            ))}
+          </div>
+
+          {forgotStep === 1 && (
+            <form onSubmit={handleSendResetOtp} className="space-y-4">
+              <p className="text-xs text-[#81747C] dark:text-[#C9B7BF]">
+                Enter your registered institutional email. We will send a 6-digit OTP to verify your identity.
+              </p>
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[#5B1835] dark:text-[#DFB9C7]">
+                  Registered Email
+                </label>
+                <div className="relative">
+                  <Mail className="absolute left-3.5 top-3 h-4 w-4 text-[#81747C]" />
+                  <input
+                    type="email"
+                    required
+                    value={forgotEmail}
+                    onChange={(e) => setForgotEmail(e.target.value)}
+                    placeholder="name@college.edu"
+                    className="input-burgundy pl-10 pr-4"
+                  />
+                </div>
+              </div>
+              <button type="submit" disabled={forgotLoading} className="btn-primary w-full">
+                {forgotLoading ? 'Sending OTP...' : 'Send Verification OTP'}
+              </button>
+            </form>
+          )}
+
+          {forgotStep === 2 && (
+            <form onSubmit={handleVerifyResetOtp} className="space-y-4">
+              <p className="text-xs text-[#81747C] dark:text-[#C9B7BF]">
+                Enter the 6-digit OTP sent to <strong className="text-[#29232A] dark:text-white">{forgotEmail}</strong>.
+              </p>
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[#5B1835] dark:text-[#DFB9C7]">
+                  6-Digit OTP
+                </label>
+                <div className="relative">
+                  <KeyRound className="absolute left-3.5 top-3 h-4 w-4 text-[#81747C]" />
+                  <input
+                    type="text"
+                    required
+                    maxLength={6}
+                    inputMode="numeric"
+                    value={forgotOtp}
+                    onChange={(e) => setForgotOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                    placeholder="000000"
+                    className="input-burgundy pl-10 pr-4 text-center font-mono text-base font-bold tracking-[0.35em]"
+                  />
+                </div>
+              </div>
+              <div className="flex items-center justify-between text-xs">
+                <button
+                  type="button"
+                  onClick={() => setForgotStep(1)}
+                  className="font-medium text-[#81747C] hover:text-[#5B1835]"
+                >
+                  Change email
+                </button>
+                <button
+                  type="button"
+                  disabled={forgotLoading}
+                  onClick={handleSendResetOtp}
+                  className="inline-flex items-center gap-1 font-semibold text-[#5B1835] hover:underline dark:text-[#DFB9C7]"
+                >
+                  <RefreshCw className="h-3 w-3" />
+                  Resend OTP
+                </button>
+              </div>
+              <button type="submit" disabled={forgotLoading} className="btn-primary w-full">
+                {forgotLoading ? 'Verifying...' : 'Verify OTP'}
+              </button>
+            </form>
+          )}
+
+          {forgotStep === 3 && (
+            <form onSubmit={handleResetPassword} className="space-y-4">
+              <p className="text-xs text-emerald-700 dark:text-emerald-300">
+                OTP verified! Create a new password for your account.
+              </p>
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[#5B1835] dark:text-[#DFB9C7]">
+                  New Password
+                </label>
+                <div className="relative">
+                  <Lock className="absolute left-3.5 top-3 h-4 w-4 text-[#81747C]" />
+                  <input
+                    type={showNewPassword ? 'text' : 'password'}
+                    required
+                    minLength={6}
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    placeholder="Minimum 6 characters"
+                    className="input-burgundy pl-10 pr-10"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowNewPassword((s) => !s)}
+                    className="absolute right-3 top-2.5 rounded-lg p-1 text-[#81747C] hover:bg-[#F5E9ED]"
+                  >
+                    {showNewPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+              </div>
+              <div>
+                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[#5B1835] dark:text-[#DFB9C7]">
+                  Confirm Password
+                </label>
+                <div className="relative">
+                  <Lock className="absolute left-3.5 top-3 h-4 w-4 text-[#81747C]" />
+                  <input
+                    type={showNewPassword ? 'text' : 'password'}
+                    required
+                    minLength={6}
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    placeholder="Re-enter new password"
+                    className="input-burgundy pl-10 pr-4"
+                  />
+                </div>
+              </div>
+              <button type="submit" disabled={forgotLoading} className="btn-primary w-full">
+                {forgotLoading ? 'Resetting Password...' : 'Reset Password'}
+              </button>
+            </form>
+          )}
+        </div>
+      </Modal>
     </div>
   );
 }

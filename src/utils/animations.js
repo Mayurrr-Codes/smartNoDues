@@ -42,6 +42,18 @@ export function usePageGsap(containerRef, deps = []) {
         });
       }
 
+      const staggerItems = gsap.utils.toArray('.gsap-stagger-item');
+      if (staggerItems.length) {
+        gsap.from(staggerItems, {
+          y: 14,
+          opacity: 0,
+          duration: 0.38,
+          stagger: 0.05,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity',
+        });
+      }
+
       const floaters = gsap.utils.toArray('.gsap-float');
       if (floaters.length) {
         gsap.to(floaters, {

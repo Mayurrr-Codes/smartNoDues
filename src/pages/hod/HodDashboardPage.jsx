@@ -119,18 +119,11 @@ export default function HodDashboardPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <select
-              value={departmentId}
-              onChange={(e) => setDepartmentId(e.target.value)}
-              className="rounded-xl border border-white/25 bg-white/10 px-3.5 py-2.5 text-sm font-medium text-white backdrop-blur-xs outline-none transition focus:border-[#DFB9C7] [&>option]:text-[#29232A]"
-            >
-              <option value="">All Departments</option>
-              {(data?.departments || []).map((d) => (
-                <option key={d._id} value={d._id}>
-                  {d.name} ({d.code})
-                </option>
-              ))}
-            </select>
+            {data?.departments?.[0] && (
+              <div className="rounded-xl border border-white/25 bg-white/10 px-3.5 py-2.5 text-sm font-semibold text-white backdrop-blur-xs">
+                {data.departments[0].name} ({data.departments[0].code})
+              </div>
+            )}
 
             <Link
               to="/hod/applications"

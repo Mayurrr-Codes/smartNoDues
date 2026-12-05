@@ -23,7 +23,13 @@ export default function HodReportsPage() {
   useEffect(() => {
     api
       .get('/hod/catalog')
-      .then((res) => setDepartments(res.data.departments || []))
+      .then((res) => {
+        const depts = res.data.departments || [];
+        setDepartments(depts);
+        if (depts.length > 0) {
+          setDepartmentId(depts[0]._id);
+        }
+      })
       .catch(() => {});
   }, []);
 
@@ -87,10 +93,9 @@ export default function HodReportsPage() {
       <div className="card-surface grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4">
         <select
           value={departmentId}
-          onChange={(e) => setDepartmentId(e.target.value)}
-          className="input-burgundy py-2"
+          disabled
+          className="input-burgundy py-2 opacity-85"
         >
-          <option value="">All Departments</option>
           {departments.map((d) => (
             <option key={d._id} value={d._id}>
               {d.name} ({d.code})
