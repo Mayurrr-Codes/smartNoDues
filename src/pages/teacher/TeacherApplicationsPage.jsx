@@ -69,7 +69,7 @@ export default function TeacherApplicationsPage() {
     setReqChecklist(
       (item.requirements || []).map((r) => ({
         ...r,
-        status: r.status === 'REJECTED' ? 'PENDING' : r.status || 'PENDING',
+        status: r.status || 'PENDING',
       }))
     );
     setRemarks(item.remarks || '');
@@ -80,6 +80,9 @@ export default function TeacherApplicationsPage() {
       prev.map((r) => (r.key === key ? { ...r, status: nextStatus } : r))
     );
   };
+
+  const hasIncompleteReq = reqChecklist.some((r) => r.status === 'REJECTED');
+  const passedCount = reqChecklist.filter((r) => r.status === 'APPROVED').length;
 
   const handleDecision = async (decision) => {
     if (!activeItem) return;
@@ -96,21 +99,27 @@ export default function TeacherApplicationsPage() {
         ? `/teacher/clearances/${activeItem._id}/approve`
         : `/teacher/clearances/${activeItem._id}/reject`;
 
+      const normalizedResults = reqChecklist.map((r) => ({
+        key: r.key,
+        status:
+          decision === 'APPROVED'
+            ? r.status === 'PENDING'
+              ? 'PENDING'
+              : r.status || 'APPROVED'
+            : r.status === 'APPROVED'
+            ? 'APPROVED'
+            : 'REJECTED',
+      }));
+
       const payload = isReverify
         ? {
             decision,
             remarks: remarks.trim() || (decision === 'APPROVED' ? 'Re-verified and approved.' : ''),
-            requirementResults: reqChecklist.map((r) => ({
-              key: r.key,
-              status: decision === 'APPROVED' ? 'APPROVED' : r.status === 'APPROVED' ? 'APPROVED' : 'REJECTED',
-            })),
+            requirementResults: normalizedResults,
           }
         : {
             remarks: remarks.trim() || undefined,
-            requirementResults: reqChecklist.map((r) => ({
-              key: r.key,
-              status: decision === 'APPROVED' ? 'APPROVED' : r.status === 'APPROVED' ? 'APPROVED' : 'REJECTED',
-            })),
+            requirementResults: normalizedResults,
           };
 
       const { data } = await api.post(endpoint, payload);
@@ -344,9 +353,25 @@ export default function TeacherApplicationsPage() {
 
             {/* Requirements Checklist */}
             <div>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
-                Requirement Verification Checklist
-              </p>
+              <div className="mb-2 flex items-center justify-between">
+                <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  Requirement Verification Checklist
+                </p>
+                {activeItem.status !== 'APPROVED' &&
+                  activeItem.application?.status !== 'APPROVED' && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setReqChecklist((prev) =>
+                          prev.map((r) => ({ ...r, status: 'APPROVED' }))
+                        )
+                      }
+                      className="text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+                    >
+                      Mark All Pass
+                    </button>
+                  )}
+              </div>
               <div className="space-y-2">
                 {reqChecklist.map((reqItem) => (
                   <div
@@ -410,6 +435,14 @@ export default function TeacherApplicationsPage() {
                     className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-900"
                   />
                 </div>
+
+                {hasIncompleteReq && (
+                  <div className="rounded-xl border border-blue-200 bg-blue-50 p-3 text-xs text-blue-900 dark:border-blue-900/50 dark:bg-blue-950/30 dark:text-blue-200">
+                    {passedCount} of {reqChecklist.length} task(s) marked Pass; remaining marked
+                    Incomplete. Approving will submit your clearance while showing the exact task
+                    progress to the HOD.
+                  </div>
+                )}
 
                 <div className="flex flex-wrap justify-end gap-2.5 border-t border-slate-200 pt-4 dark:border-slate-800">
                   <button

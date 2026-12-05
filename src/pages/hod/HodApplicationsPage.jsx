@@ -3,6 +3,7 @@ import {
   AlertCircle,
   CheckCircle2,
   ClipboardCheck,
+  Download,
   Eye,
   FileCheck2,
   Lock,
@@ -12,7 +13,7 @@ import {
   Wallet,
   XCircle,
 } from 'lucide-react';
-import api, { getErrorMessage } from '../../services/api';
+import api, { API_BASE_URL, getErrorMessage } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
 import StatusBadge from '../../components/ui/StatusBadge';
 import ProgressBar from '../../components/ui/ProgressBar';
@@ -29,9 +30,14 @@ export default function HodApplicationsPage() {
 
   // Filters
   const [status, setStatus] = useState('ALL');
-  const [scope, setScope] = useState('hod_queue');
+  const [scope, setScope] = useState('all');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
+
+  // Quick Verify from Table
+  const [quickVerifyApp, setQuickVerifyApp] = useState(null);
+  const [quickVerifyRemarks, setQuickVerifyRemarks] = useState('');
+  const [quickVerifying, setQuickVerifying] = useState(false);
 
   // Detail modal
   const [selectedId, setSelectedId] = useState(null);
@@ -179,6 +185,25 @@ export default function HodApplicationsPage() {
       toast.error(getErrorMessage(err));
     } finally {
       setSubmittingAction(false);
+    }
+  };
+
+  const handleQuickVerify = async (e) => {
+    e.preventDefault();
+    if (!quickVerifyApp) return;
+    setQuickVerifying(true);
+    try {
+      const { data } = await api.post(`/hod/applications/${quickVerifyApp._id}/approve`, {
+        remarks: quickVerifyRemarks.trim() || undefined,
+      });
+      toast.success(data.message);
+      setQuickVerifyApp(null);
+      setQuickVerifyRemarks('');
+      fetchApplications();
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+    } finally {
+      setQuickVerifying(false);
     }
   };
 
@@ -360,8 +385,8 @@ export default function HodApplicationsPage() {
             }}
             className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
           >
+            <option value="all">All Students & Progress</option>
             <option value="hod_queue">HOD Queue (Ready / Hold / Done)</option>
-            <option value="all">All Applications (Incl. In-Progress)</option>
           </select>
 
           <select
@@ -427,8 +452,16 @@ export default function HodApplicationsPage() {
                       <span className="font-medium">{app.department?.code}</span> • Sem {app.semester}
                       <p className="text-xs text-slate-400">{app.academicYear}</p>
                     </td>
-                    <td className="w-40 px-4 py-3">
+                    <td className="w-44 px-4 py-3">
                       <ProgressBar value={app.overallProgress} size="sm" />
+                      {app.clearanceSummary && (
+                        <p className="mt-1 text-[10px] text-slate-500">
+                          {app.clearanceSummary.approved}/{app.clearanceSummary.total} cleared
+                          {app.clearanceSummary.rejected > 0
+                            ? ` • ${app.clearanceSummary.rejected} rejected`
+                            : ''}
+                        </p>
+                      )}
                     </td>
                     <td className="px-4 py-3">
                       <StatusBadge status={app.feeVerification?.status || 'Under Verification'} />
@@ -437,13 +470,38 @@ export default function HodApplicationsPage() {
                       <StatusBadge status={app.status} />
                     </td>
                     <td className="px-4 py-3 text-right">
-                      <button
-                        onClick={() => openDetail(app._id)}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-600 dark:bg-indigo-600 dark:hover:bg-indigo-700"
-                      >
-                        <Eye className="h-3.5 w-3.5" />
-                        Inspect
-                      </button>
+                      <div className="inline-flex items-center gap-1.5">
+                        {app.status !== 'APPROVED' ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setQuickVerifyApp(app);
+                              setQuickVerifyRemarks('');
+                            }}
+                            className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-700"
+                          >
+                            <CheckCircle2 className="h-3.5 w-3.5" />
+                            Verify & Certify
+                          </button>
+                        ) : (
+                          app.certificate?._id && (
+                            <a
+                              href={`${API_BASE_URL}/student/certificates/${app.certificate._id}/pdf`}
+                              className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300"
+                            >
+                              <Download className="h-3.5 w-3.5" />
+                              PDF
+                            </a>
+                          )
+                        )}
+                        <button
+                          onClick={() => openDetail(app._id)}
+                          className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-600 dark:bg-indigo-600 dark:hover:bg-indigo-700"
+                        >
+                          <Eye className="h-3.5 w-3.5" />
+                          Inspect
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -605,6 +663,24 @@ export default function HodApplicationsPage() {
                       </div>
                       <StatusBadge status={item.status} />
                     </div>
+                    {item.requirements?.length > 0 && (
+                      <div className="mt-2 flex flex-wrap gap-1">
+                        {item.requirements.map((r) => (
+                          <span
+                            key={r.key}
+                            className={`rounded px-1.5 py-0.5 text-[10px] font-medium ${
+                              r.status === 'APPROVED'
+                                ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300'
+                                : r.status === 'REJECTED'
+                                ? 'bg-rose-50 text-rose-700 dark:bg-rose-950/50 dark:text-rose-300'
+                                : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
+                            }`}
+                          >
+                            {r.label}: {r.status === 'APPROVED' ? 'Pass' : r.status === 'REJECTED' ? 'Incomplete' : 'Pending'}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                     {item.remarks && (
                       <p className="mt-2 rounded-lg bg-slate-50 px-2.5 py-1.5 text-xs text-slate-600 dark:bg-slate-800/60 dark:text-slate-300">
                         “{item.remarks}”
@@ -702,18 +778,18 @@ export default function HodApplicationsPage() {
                   <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-300">
                     <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                     <div>
-                      <p className="font-semibold">Final Approval Prerequisites</p>
+                      <p className="font-semibold">Pending Items Notice (HOD Override Available)</p>
                       <ul className="mt-1 list-disc pl-4">
                         {!allClearancesApproved && (
-                          <li>All subject & department clearances must be approved first.</li>
+                          <li>Some subject or department clearances are still pending/incomplete.</li>
                         )}
                         {!feesPaid && (
-                          <li>
-                            Fee status must be verified as <strong>Paid</strong> before final
-                            approval.
-                          </li>
+                          <li>Fee status is currently "{detail.feeVerification?.status || 'Under Verification'}".</li>
                         )}
                       </ul>
+                      <p className="mt-1">
+                        As HOD, you can still verify and generate the final certificate immediately.
+                      </p>
                     </div>
                   </div>
                 )}
@@ -743,15 +819,18 @@ export default function HodApplicationsPage() {
                   </button>
                   <button
                     type="button"
-                    disabled={!allClearancesApproved || !feesPaid}
                     onClick={() => {
                       setActionMode('approve');
-                      setActionRemarks('All academic clearances and institutional fees verified.');
+                      setActionRemarks(
+                        allClearancesApproved && feesPaid
+                          ? 'All academic clearances and institutional fees verified.'
+                          : 'Final HOD verification granted and certificate issued.'
+                      );
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-45"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700"
                   >
                     <CheckCircle2 className="h-4 w-4" />
-                    Approve & Issue Certificate
+                    Verify & Issue Certificate
                   </button>
                 </div>
               </div>
@@ -834,6 +913,57 @@ export default function HodApplicationsPage() {
               }`}
             >
               {submittingAction ? 'Processing...' : 'Confirm'}
+            </button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Quick Verify & Issue Certificate Modal */}
+      <Modal
+        isOpen={Boolean(quickVerifyApp)}
+        onClose={() => setQuickVerifyApp(null)}
+        title="Verify Student & Issue Certificate"
+        subtitle={
+          quickVerifyApp
+            ? `${quickVerifyApp.student?.name} (${quickVerifyApp.student?.enrollmentNumber})`
+            : ''
+        }
+        maxWidth="max-w-md"
+      >
+        <form onSubmit={handleQuickVerify} className="space-y-4">
+          <div className="rounded-xl bg-slate-50 p-3 text-xs text-slate-600 dark:bg-slate-800/50 dark:text-slate-300">
+            <p>
+              Clearance Progress: <strong>{quickVerifyApp?.overallProgress ?? 0}%</strong> (
+              {quickVerifyApp?.clearanceSummary?.approved ?? 0}/
+              {quickVerifyApp?.clearanceSummary?.total ?? 0} cleared)
+            </p>
+            <p className="mt-1">
+              Verifying as HOD will immediately approve this No-Dues application and generate the
+              official QR-verified PDF certificate.
+            </p>
+          </div>
+          <textarea
+            rows={3}
+            value={quickVerifyRemarks}
+            onChange={(e) => setQuickVerifyRemarks(e.target.value)}
+            placeholder="Optional HOD verification remarks..."
+            className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-900"
+          />
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setQuickVerifyApp(null)}
+              className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium dark:border-slate-700"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={quickVerifying}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+            >
+              <CheckCircle2 className="h-4 w-4" />
+              {quickVerifying ? 'Generating...' : 'Verify & Generate Certificate'}
             </button>
           </div>
         </form>

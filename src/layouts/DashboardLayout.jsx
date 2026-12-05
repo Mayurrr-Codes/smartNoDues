@@ -150,16 +150,18 @@ export default function DashboardLayout() {
           onClick={() => setMobileOpen(false)}
           className="flex items-center gap-2.5 overflow-hidden"
         >
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-blue-600 text-white shadow-sm">
-            <GraduationCap className="h-5 w-5" />
-          </div>
+          <img
+            src="/iist-logo.png"
+            alt="IIST Indore Logo"
+            className="h-9 w-9 shrink-0 rounded-full bg-white p-0.5 object-contain shadow-sm ring-1 ring-slate-200 dark:ring-slate-700"
+          />
           {(!collapsed || isMobile) && (
             <div className="min-w-0">
-              <p className="truncate text-sm font-bold tracking-tight text-slate-900 dark:text-white">
-                Smart No-Dues
+              <p className="truncate text-xs font-bold tracking-tight text-[#7b1e24] dark:text-amber-300">
+                IIST, INDORE
               </p>
               <p className="truncate text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                College Clearance ERP
+                Smart No-Dues Portal
               </p>
             </div>
           )}
@@ -203,7 +205,7 @@ export default function DashboardLayout() {
                     className={({ isActive }) =>
                       `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
                         isActive
-                          ? 'bg-indigo-50 text-indigo-700 shadow-2xs dark:bg-indigo-950/70 dark:text-indigo-300'
+                          ? 'bg-[#7b1e24]/10 text-[#7b1e24] shadow-2xs dark:bg-amber-950/40 dark:text-amber-300'
                           : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-100'
                       }`
                     }
@@ -248,7 +250,7 @@ export default function DashboardLayout() {
   );
 
   return (
-    <div className="flex min-h-screen bg-slate-50 dark:bg-slate-950">
+    <div className="flex min-h-screen bg-[#f8f6f2] dark:bg-slate-950">
       {/* Desktop Sidebar */}
       <aside
         className={`hidden shrink-0 border-r border-slate-200 bg-white transition-all duration-200 lg:block dark:border-slate-800 dark:bg-slate-900 ${
@@ -300,6 +302,9 @@ export default function DashboardLayout() {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
+            <span className="hidden text-xs font-bold tracking-wide text-[#7b1e24] xl:inline-block dark:text-amber-300">
+              INDORE INSTITUTE OF SCIENCE AND TECHNOLOGY, INDORE
+            </span>
             <Link
               to="/verify"
               className="hidden rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 md:inline-flex dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"

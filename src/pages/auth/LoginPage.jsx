@@ -64,49 +64,55 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen bg-slate-50 dark:bg-slate-950">
+    <div className="flex min-h-screen bg-[#f8f6f2] dark:bg-slate-950">
       {/* Left Brand Showcase */}
-      <div className="relative hidden w-1/2 flex-col justify-between overflow-hidden bg-gradient-to-br from-slate-900 via-indigo-950 to-blue-950 p-12 text-white lg:flex">
-        <div className="relative z-10 flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 backdrop-blur-md">
-            <GraduationCap className="h-6 w-6 text-indigo-300" />
-          </div>
+      <div className="relative hidden w-1/2 flex-col justify-between overflow-hidden bg-[#5e1419] p-12 text-white lg:flex">
+        <div className="relative z-10 flex items-center gap-3.5">
+          <img
+            src="/iist-logo.png"
+            alt="IIST Indore Logo"
+            className="h-12 w-12 rounded-full bg-white p-0.5 object-contain shadow-md"
+          />
           <div>
-            <p className="text-lg font-bold tracking-tight">Smart No-Dues</p>
-            <p className="text-xs text-indigo-200/80">Apex Institute of Engineering & Technology</p>
+            <p className="text-base font-bold tracking-tight text-white">
+              INDORE INSTITUTE OF SCIENCE AND TECHNOLOGY, INDORE
+            </p>
+            <p className="text-xs font-medium text-amber-200/90">
+              Smart No-Dues &amp; Clearance Management Portal
+            </p>
           </div>
         </div>
 
         <div className="relative z-10 max-w-lg space-y-6">
-          <span className="inline-flex items-center gap-2 rounded-full border border-indigo-400/30 bg-indigo-500/15 px-3 py-1 text-xs font-medium text-indigo-200">
-            <ShieldCheck className="h-3.5 w-3.5" />
-            Paperless Institutional Clearance Platform
+          <span className="inline-flex items-center gap-2 rounded-full border border-amber-300/35 bg-amber-400/10 px-3 py-1 text-xs font-medium text-amber-100">
+            <ShieldCheck className="h-3.5 w-3.5 text-amber-300" />
+            Official Institutional Clearance System
           </span>
           <h1 className="text-4xl font-bold leading-tight tracking-tight">
             Seamless No-Dues Clearance from Subject Faculty to Final HOD Certificate.
           </h1>
-          <p className="text-sm leading-relaxed text-slate-300">
-            Dynamic semester-wise coordinator management, custom form templates, parallel faculty &
-            multi-department clearances, fee verification, and instant QR-verified digital certificates.
+          <p className="text-sm leading-relaxed text-rose-100/85">
+            Semester-wise coordinator management, teacher-defined unit tasks, multi-department
+            clearances, fee verification, and instant QR-verified digital certificates.
           </p>
-          <div className="grid grid-cols-2 gap-3 pt-2 text-xs text-indigo-100/90">
+          <div className="grid grid-cols-2 gap-3 pt-2 text-xs text-amber-100/90">
             {[
               'Dynamic Coordinator Roles',
-              'Multi-Department Clearances',
-              'Real-Time Socket Notifications',
+              'Teacher Unit Task Builder',
+              'Real-Time Notifications',
               'QR-Verified PDF Certificates',
             ].map((feat) => (
               <div key={feat} className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                <CheckCircle2 className="h-4 w-4 text-amber-300" />
                 <span>{feat}</span>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="relative z-10 flex items-center justify-between text-xs text-slate-400">
-          <span>© {new Date().getFullYear()} Smart No-Dues Management System</span>
-          <Link to="/verify" className="font-medium text-indigo-300 hover:text-white">
+        <div className="relative z-10 flex items-center justify-between border-t border-white/15 pt-4 text-xs text-rose-100/75">
+          <span>© {new Date().getFullYear()} Indore Institute of Science &amp; Technology, Indore</span>
+          <Link to="/verify" className="font-medium text-amber-200 hover:text-white">
             Public Certificate Verification →
           </Link>
         </div>
@@ -119,13 +125,17 @@ export default function LoginPage() {
           animate={{ opacity: 1, y: 0 }}
           className="mx-auto w-full max-w-md"
         >
-          <div className="mb-8 flex items-center gap-2.5 lg:hidden">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white">
-              <GraduationCap className="h-5 w-5" />
-            </div>
+          <div className="mb-8 flex items-center gap-3 lg:hidden">
+            <img
+              src="/iist-logo.png"
+              alt="IIST Logo"
+              className="h-11 w-11 rounded-full bg-white p-0.5 object-contain shadow-sm"
+            />
             <div>
-              <p className="text-base font-bold text-slate-900 dark:text-white">Smart No-Dues</p>
-              <p className="text-xs text-slate-500">College Clearance Portal</p>
+              <p className="text-sm font-bold text-slate-900 dark:text-white">
+                INDORE INSTITUTE OF SCIENCE AND TECHNOLOGY, INDORE
+              </p>
+              <p className="text-xs text-slate-500">Smart No-Dues Portal</p>
             </div>
           </div>
 
@@ -186,7 +196,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#7b1e24] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#64171c] disabled:opacity-60"
             >
               {submitting ? 'Signing in...' : 'Sign In'}
               {!submitting && <ArrowRight className="h-4 w-4" />}

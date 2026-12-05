@@ -9,13 +9,17 @@ import {
   ClipboardCheck,
   Clock,
   FileText,
+  ListChecks,
+  Plus,
   RefreshCw,
+  Trash2,
   XCircle,
 } from 'lucide-react';
 import api, { getErrorMessage } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
 import StatCard from '../../components/dashboard/StatCard';
 import StatusBadge from '../../components/ui/StatusBadge';
+import { Modal } from '../../components/ui/Modal';
 import { SkeletonCard } from '../../components/ui/Skeleton';
 import EmptyState from '../../components/ui/EmptyState';
 import { formatDate } from '../../utils/formatters';
@@ -25,19 +29,92 @@ export default function TeacherDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState(null);
 
+  // Custom Unit / Assignment Task Modal State
+  const [taskModalScope, setTaskModalScope] = useState(null);
+  const [taskList, setTaskList] = useState([]);
+  const [newTaskLabel, setNewTaskLabel] = useState('');
+  const [newTaskType, setNewTaskType] = useState('assignment');
+  const [newTaskUpload, setNewTaskUpload] = useState(false);
+  const [savingTasks, setSavingTasks] = useState(false);
+
+  const loadAssignments = async () => {
+    try {
+      const res = await api.get('/teacher/assignments');
+      setData(res.data);
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    const load = async () => {
-      try {
-        const res = await api.get('/teacher/assignments');
-        setData(res.data);
-      } catch (err) {
-        toast.error(getErrorMessage(err));
-      } finally {
-        setLoading(false);
-      }
-    };
-    load();
+    loadAssignments();
   }, []);
+
+  const openTaskModal = (scope) => {
+    setTaskModalScope(scope);
+    setTaskList(
+      (scope.requirements || []).map((r) => ({
+        key: r.key,
+        label: r.label,
+        type: r.type || 'custom',
+        required: r.required !== false,
+        requiresUpload: Boolean(r.requiresUpload),
+      }))
+    );
+    setNewTaskLabel('');
+    setNewTaskType('assignment');
+    setNewTaskUpload(false);
+  };
+
+  const handleAddCustomTask = () => {
+    const label = newTaskLabel.trim();
+    if (label.length < 2) {
+      return toast.error('Enter a task / unit name (at least 2 characters).');
+    }
+    const key = `unit_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+    setTaskList((prev) => [
+      ...prev,
+      {
+        key,
+        label,
+        type: newTaskType,
+        required: true,
+        requiresUpload: newTaskUpload,
+      },
+    ]);
+    setNewTaskLabel('');
+    setNewTaskUpload(false);
+  };
+
+  const handleSaveTasks = async (e) => {
+    e.preventDefault();
+    if (!taskModalScope || taskList.length === 0) {
+      return toast.error('Add at least one task or requirement.');
+    }
+    setSavingTasks(true);
+    try {
+      const { data: res } = await api.put(
+        `/teacher/assignments/${taskModalScope.templateId}/tasks`,
+        {
+          category: taskModalScope.category,
+          scopeName:
+            taskModalScope.category === 'SUBJECT'
+              ? taskModalScope.code
+              : taskModalScope.name,
+          requirements: taskList,
+        }
+      );
+      toast.success(res.message);
+      setTaskModalScope(null);
+      await loadAssignments();
+    } catch (err) {
+      toast.error(getErrorMessage(err));
+    } finally {
+      setSavingTasks(false);
+    }
+  };
 
   if (loading) {
     return <SkeletonCard count={4} />;
@@ -292,24 +369,153 @@ export default function TeacherDashboardPage() {
                   {s.department?.code} • Semester {s.semester} ({s.academicYear})
                 </p>
                 <p className="mt-0.5 truncate text-[11px] text-slate-400">{s.formTitle}</p>
-                <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs dark:border-slate-800">
-                  <span className="text-slate-500">{s.requirementsCount} requirement(s)</span>
-                  {s.formStatus === 'DRAFT' ? (
-                    <span className="text-amber-600">Draft</span>
-                  ) : (
-                    <Link
-                      to={`/teacher/applications?templateId=${s.templateId}`}
-                      className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
-                    >
-                      Verify Students →
-                    </Link>
-                  )}
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs dark:border-slate-800">
+                  <span className="text-slate-500">{s.requirementsCount} task(s)</span>
+                  <div className="flex items-center gap-3">
+                    {s.formStatus !== 'COMPLETED' && s.formStatus !== 'ARCHIVED' && (
+                      <button
+                        type="button"
+                        onClick={() => openTaskModal(s)}
+                        className="inline-flex items-center gap-1 font-semibold text-[#7b1e24] hover:underline dark:text-amber-300"
+                      >
+                        <ListChecks className="h-3.5 w-3.5" />
+                        Customize Tasks
+                      </button>
+                    )}
+                    {s.formStatus === 'DRAFT' ? (
+                      <span className="text-amber-600">Draft</span>
+                    ) : (
+                      <Link
+                        to={`/teacher/applications?templateId=${s.templateId}`}
+                        className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+                      >
+                        Verify Students →
+                      </Link>
+                    )}
+                  </div>
                 </div>
               </div>
             ))}
           </div>
         )}
       </div>
+
+      {/* Teacher Custom Unit / Assignment Tasks Modal */}
+      <Modal
+        isOpen={Boolean(taskModalScope)}
+        onClose={() => setTaskModalScope(null)}
+        title="Customize Unit Tasks & Assignments"
+        subtitle={
+          taskModalScope
+            ? `${taskModalScope.name} (${taskModalScope.code}) • ${taskModalScope.formTitle}`
+            : ''
+        }
+        maxWidth="max-w-2xl"
+      >
+        <form onSubmit={handleSaveTasks} className="space-y-4">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Add your own unit-wise assignments, practicals, or custom tasks. Saving will sync
+            these tasks to all assigned students while keeping existing Pass/Incomplete statuses.
+          </p>
+
+          <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+            {taskList.map((t, idx) => (
+              <div
+                key={t.key}
+                className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs dark:border-slate-800 dark:bg-slate-900"
+              >
+                <div className="min-w-0 flex-1">
+                  <input
+                    type="text"
+                    value={t.label}
+                    onChange={(e) =>
+                      setTaskList((prev) =>
+                        prev.map((item, i) =>
+                          i === idx ? { ...item, label: e.target.value } : item
+                        )
+                      )
+                    }
+                    className="w-full bg-transparent font-semibold text-slate-900 outline-none dark:text-white"
+                  />
+                  <p className="text-[10px] text-slate-500">
+                    Type: {t.type} {t.requiresUpload ? '• Upload Required' : ''}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setTaskList((prev) => prev.filter((_, i) => i !== idx))}
+                  className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                  title="Remove task"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ))}
+          </div>
+
+          <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-800">
+            <p className="mb-2 text-xs font-semibold text-slate-700 dark:text-slate-200">
+              Add New Custom Task / Unit
+            </p>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-12">
+              <input
+                type="text"
+                value={newTaskLabel}
+                onChange={(e) => setNewTaskLabel(e.target.value)}
+                placeholder="e.g. Unit 3 Assignment & Viva"
+                className="sm:col-span-6 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-[#7b1e24] dark:border-slate-700 dark:bg-slate-950"
+              />
+              <select
+                value={newTaskType}
+                onChange={(e) => setNewTaskType(e.target.value)}
+                className="sm:col-span-3 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs dark:border-slate-700 dark:bg-slate-950"
+              >
+                <option value="assignment">Assignment</option>
+                <option value="practical">Practical</option>
+                <option value="lab_record">Lab Record</option>
+                <option value="presentation">Presentation</option>
+                <option value="project">Project</option>
+                <option value="attendance">Attendance</option>
+                <option value="custom">Custom Unit</option>
+              </select>
+              <button
+                type="button"
+                onClick={handleAddCustomTask}
+                className="sm:col-span-3 inline-flex items-center justify-center gap-1 rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-[#7b1e24] dark:bg-[#7b1e24]"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Add Task
+              </button>
+            </div>
+            <label className="mt-2 inline-flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+              <input
+                type="checkbox"
+                checked={newTaskUpload}
+                onChange={(e) => setNewTaskUpload(e.target.checked)}
+                className="rounded border-slate-300"
+              />
+              Require student file upload for this task
+            </label>
+          </div>
+
+          <div className="flex justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={() => setTaskModalScope(null)}
+              className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium dark:border-slate-700"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={savingTasks || taskList.length === 0}
+              className="rounded-xl bg-[#7b1e24] px-4 py-2 text-sm font-semibold text-white hover:bg-[#64171c] disabled:opacity-60"
+            >
+              {savingTasks ? 'Syncing...' : 'Save & Sync to Students'}
+            </button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }

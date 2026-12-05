@@ -50,27 +50,36 @@ export default function VerifyCertificatePage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 px-4 py-10 dark:bg-slate-950">
+    <div className="min-h-screen bg-[#f8f6f2] px-4 py-10 dark:bg-slate-950">
       <div className="mx-auto max-w-2xl">
-        <div className="mb-6 flex items-center justify-between">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <Link
             to="/login"
-            className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-indigo-600 dark:text-slate-400"
+            className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-[#7b1e24] dark:text-slate-400"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to Portal
           </Link>
-          <div className="flex items-center gap-2">
-            <GraduationCap className="h-5 w-5 text-indigo-600" />
-            <span className="text-sm font-bold text-slate-900 dark:text-white">
-              Smart No-Dues Verification
-            </span>
+          <div className="flex items-center gap-2.5">
+            <img
+              src="/iist-logo.png"
+              alt="IIST Logo"
+              className="h-8 w-8 rounded-full border border-[#c58b2a]/50 bg-white object-contain p-0.5"
+            />
+            <div className="text-right">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[#7b1e24] dark:text-amber-400">
+                INDORE INSTITUTE OF SCIENCE AND TECHNOLOGY, INDORE
+              </p>
+              <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                Official Certificate Verification
+              </p>
+            </div>
           </div>
         </div>
 
-        <div className="card-surface p-6 sm:p-8">
+        <div className="card-surface border-[#c58b2a]/30 p-6 sm:p-8">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#7b1e24]/10 text-[#7b1e24] dark:bg-[#7b1e24]/30 dark:text-amber-300">
               <ShieldCheck className="h-6 w-6" />
             </div>
             <div>
