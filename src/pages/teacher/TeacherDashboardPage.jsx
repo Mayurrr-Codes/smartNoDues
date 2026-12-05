@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -23,9 +23,11 @@ import { Modal } from '../../components/ui/Modal';
 import { SkeletonCard } from '../../components/ui/Skeleton';
 import EmptyState from '../../components/ui/EmptyState';
 import { formatDate } from '../../utils/formatters';
+import { usePageGsap } from '../../utils/animations';
 
 export default function TeacherDashboardPage() {
   const toast = useToast();
+  const containerRef = useRef(null);
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState(null);
 
@@ -51,6 +53,8 @@ export default function TeacherDashboardPage() {
   useEffect(() => {
     loadAssignments();
   }, []);
+
+  usePageGsap(containerRef, [Boolean(data)]);
 
   const openTaskModal = (scope) => {
     setTaskModalScope(scope);
@@ -126,34 +130,41 @@ export default function TeacherDashboardPage() {
   const recentPending = data?.recentPendingItems || [];
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-            Teacher Verification Panel
-          </h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            View No-Dues forms assigned to you by your coordinator and verify student clearances.
-          </p>
-        </div>
+    <div ref={containerRef} className="space-y-6">
+      <div className="gsap-hero burgundy-hero-banner p-6 sm:p-7">
+        <div className="gsap-float pointer-events-none absolute -right-12 -top-12 h-40 w-40 rounded-full bg-[#C9829B]/20 blur-2xl" />
+        <div className="relative flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold text-[#FFF9F7]">
+              <BookOpen className="h-3.5 w-3.5 text-[#DFB9C7]" />
+              Faculty Verification Desk
+            </span>
+            <h1 className="mt-2.5 text-2xl font-extrabold tracking-tight text-white">
+              Teacher Verification Panel
+            </h1>
+            <p className="mt-1 text-sm text-[#F5E9ED]/85">
+              View No-Dues forms assigned to you by your coordinator and verify student clearances.
+            </p>
+          </div>
 
-        <div className="flex flex-wrap gap-2.5">
-          {data?.isCoordinator && (
+          <div className="flex flex-wrap gap-2.5">
+            {data?.isCoordinator && (
+              <Link
+                to="/coordinator/dashboard"
+                className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white backdrop-blur-xs transition hover:bg-white/20"
+              >
+                <Award className="h-4 w-4" />
+                Open Coordinator Panel
+              </Link>
+            )}
             <Link
-              to="/coordinator/dashboard"
-              className="inline-flex items-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300"
+              to="/teacher/applications"
+              className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-[#5B1835] shadow-soft transition hover:bg-[#FFF9F7]"
             >
-              <Award className="h-4 w-4" />
-              Open Coordinator Panel
+              <ClipboardCheck className="h-4 w-4" />
+              Review Student Clearances
             </Link>
-          )}
-          <Link
-            to="/teacher/applications"
-            className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700"
-          >
-            <ClipboardCheck className="h-4 w-4" />
-            Review Student Clearances
-          </Link>
+          </div>
         </div>
       </div>
 
@@ -170,7 +181,7 @@ export default function TeacherDashboardPage() {
           value={stats.underReview ?? 0}
           subtitle="Ready for re-verification"
           icon={RefreshCw}
-          accent="blue"
+          accent="burgundy"
         />
         <StatCard
           title="Approved Clearances"
@@ -189,14 +200,14 @@ export default function TeacherDashboardPage() {
       </div>
 
       {/* Assigned No-Dues Forms */}
-      <div className="space-y-3">
+      <div className="gsap-reveal space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+          <h2 className="text-base font-bold text-[#29232A] dark:text-white">
             Assigned No-Dues Forms ({assignedForms.length})
           </h2>
           <Link
             to="/teacher/applications"
-            className="text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+            className="text-xs font-semibold text-[#5B1835] hover:underline dark:text-[#DFB9C7]"
           >
             View All Student Tasks →
           </Link>
@@ -211,15 +222,15 @@ export default function TeacherDashboardPage() {
         ) : (
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             {assignedForms.map((form) => (
-              <div key={form._id} className="card-surface flex flex-col justify-between p-5">
+              <div key={form._id} className="card-surface-hover flex flex-col justify-between p-5">
                 <div>
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <span className="text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+                      <span className="text-xs font-bold text-[#7B294B] dark:text-[#C9829B]">
                         {form.department?.name} ({form.department?.code}) • Sem {form.semester} (
                         {form.academicYear})
                       </span>
-                      <h3 className="mt-1 text-base font-bold text-slate-900 dark:text-white">
+                      <h3 className="mt-1 text-base font-bold text-[#29232A] dark:text-white">
                         {form.title}
                       </h3>
                     </div>
@@ -230,39 +241,39 @@ export default function TeacherDashboardPage() {
                     {(form.assignedScopes || []).map((sc, idx) => (
                       <span
                         key={`${sc.name}-${idx}`}
-                        className="rounded-md bg-indigo-50 px-2 py-0.5 text-[11px] font-medium text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300"
+                        className="rounded-lg bg-[#F5E9ED] px-2 py-0.5 text-[11px] font-semibold text-[#5B1835] dark:bg-[#2E1520] dark:text-[#DFB9C7]"
                       >
                         {sc.category === 'SUBJECT' ? `${sc.code}: ${sc.name}` : sc.name}
                       </span>
                     ))}
                   </div>
 
-                  <div className="mt-3 grid grid-cols-2 gap-2 rounded-xl bg-slate-50 p-3 text-xs sm:grid-cols-4 dark:bg-slate-800/50">
+                  <div className="mt-3 grid grid-cols-2 gap-2 rounded-xl border border-[#EADCE2]/80 bg-[#FFF9F7] p-3 text-xs sm:grid-cols-4 dark:border-[#3A222D] dark:bg-[#140A0F]">
                     <div>
-                      <span className="text-slate-400">Assigned</span>
-                      <p className="font-bold text-slate-900 dark:text-white">
+                      <span className="text-[#81747C]">Assigned</span>
+                      <p className="font-bold text-[#29232A] dark:text-white">
                         {form.taskStats?.total ?? 0}
                       </p>
                     </div>
                     <div>
-                      <span className="text-slate-400">Pending</span>
+                      <span className="text-[#81747C]">Pending</span>
                       <p className="font-bold text-amber-600">
                         {(form.taskStats?.pending ?? 0) + (form.taskStats?.underReview ?? 0)}
                       </p>
                     </div>
                     <div>
-                      <span className="text-slate-400">Approved</span>
+                      <span className="text-[#81747C]">Approved</span>
                       <p className="font-bold text-emerald-600">{form.taskStats?.approved ?? 0}</p>
                     </div>
                     <div>
-                      <span className="text-slate-400">Rejected</span>
+                      <span className="text-[#81747C]">Rejected</span>
                       <p className="font-bold text-rose-600">{form.taskStats?.rejected ?? 0}</p>
                     </div>
                   </div>
                 </div>
 
-                <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs dark:border-slate-800">
-                  <span className="inline-flex items-center gap-1.5 text-slate-500">
+                <div className="mt-4 flex items-center justify-between border-t border-[#EADCE2]/70 pt-3 text-xs dark:border-[#3A222D]">
+                  <span className="inline-flex items-center gap-1.5 text-[#81747C]">
                     <Calendar className="h-3.5 w-3.5" />
                     Deadline: <strong>{formatDate(form.lastSubmissionDate)}</strong>
                   </span>
@@ -273,7 +284,7 @@ export default function TeacherDashboardPage() {
                   ) : (
                     <Link
                       to={`/teacher/applications?templateId=${form._id}`}
-                      className="inline-flex items-center gap-1 font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+                      className="inline-flex items-center gap-1 font-semibold text-[#5B1835] hover:underline dark:text-[#DFB9C7]"
                     >
                       Verify Students
                       <ArrowRight className="h-3.5 w-3.5" />
@@ -288,33 +299,33 @@ export default function TeacherDashboardPage() {
 
       {/* Students Awaiting Clearance */}
       {recentPending.length > 0 && (
-        <div className="card-surface p-5">
+        <div className="gsap-reveal card-surface p-5">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+            <h2 className="text-base font-bold text-[#29232A] dark:text-white">
               Students Awaiting Your Verification ({stats.pending + stats.underReview})
             </h2>
             <Link
               to="/teacher/applications?status=PENDING"
-              className="text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+              className="text-xs font-semibold text-[#5B1835] hover:underline dark:text-[#DFB9C7]"
             >
               Open Queue →
             </Link>
           </div>
-          <div className="divide-y divide-slate-100 dark:divide-slate-800">
+          <div className="divide-y divide-[#EADCE2]/70 dark:divide-[#3A222D]">
             {recentPending.map((item) => (
               <div
                 key={item._id}
                 className="flex flex-col justify-between gap-2 py-2.5 text-xs sm:flex-row sm:items-center"
               >
                 <div>
-                  <span className="font-semibold text-slate-900 dark:text-white">
+                  <span className="font-semibold text-[#29232A] dark:text-white">
                     {item.student?.name}
                   </span>{' '}
-                  <span className="font-mono text-slate-500">
+                  <span className="font-mono text-[#81747C]">
                     ({item.student?.enrollmentNumber})
                   </span>{' '}
                   —{' '}
-                  <span className="text-indigo-600 dark:text-indigo-400">
+                  <span className="font-semibold text-[#7B294B] dark:text-[#C9829B]">
                     {item.category === 'SUBJECT'
                       ? `${item.subjectName} (${item.subjectCode})`
                       : item.departmentName}
@@ -324,7 +335,7 @@ export default function TeacherDashboardPage() {
                   <StatusBadge status={item.status} />
                   <Link
                     to={`/teacher/applications?templateId=${item.template}`}
-                    className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+                    className="font-semibold text-[#5B1835] hover:underline dark:text-[#DFB9C7]"
                   >
                     Review →
                   </Link>
@@ -336,8 +347,8 @@ export default function TeacherDashboardPage() {
       )}
 
       {/* Assigned Subjects & Clearance Scopes */}
-      <div className="space-y-3">
-        <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+      <div className="gsap-reveal space-y-3">
+        <h2 className="text-base font-bold text-[#29232A] dark:text-white">
           My Assigned Subjects & Clearance Scopes ({scopes.length})
         </h2>
         {scopes.length === 0 ? (
@@ -349,34 +360,34 @@ export default function TeacherDashboardPage() {
         ) : (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
             {scopes.map((s, idx) => (
-              <div key={`${s.templateId}-${s.name}-${idx}`} className="card-surface p-5">
+              <div key={`${s.templateId}-${s.name}-${idx}`} className="card-surface-hover p-5">
                 <div className="flex items-start justify-between gap-2">
                   <span
-                    className={`rounded-md px-2 py-0.5 text-[10px] font-bold uppercase ${
+                    className={`rounded-lg px-2 py-0.5 text-[10px] font-bold uppercase ${
                       s.category === 'SUBJECT'
-                        ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
-                        : 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300'
+                        ? 'bg-[#5B1835] text-white'
+                        : 'bg-[#F5E9ED] text-[#5B1835] dark:bg-[#2E1520] dark:text-[#DFB9C7]'
                     }`}
                   >
                     {s.category}
                   </span>
                   <StatusBadge status={s.formStatus || 'PUBLISHED'} />
                 </div>
-                <h3 className="mt-2.5 text-base font-semibold text-slate-900 dark:text-white">
+                <h3 className="mt-2.5 text-base font-bold text-[#29232A] dark:text-white">
                   {s.name}
                 </h3>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-[#81747C]">
                   {s.department?.code} • Semester {s.semester} ({s.academicYear})
                 </p>
-                <p className="mt-0.5 truncate text-[11px] text-slate-400">{s.formTitle}</p>
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs dark:border-slate-800">
-                  <span className="text-slate-500">{s.requirementsCount} task(s)</span>
+                <p className="mt-0.5 truncate text-[11px] text-[#81747C]/80">{s.formTitle}</p>
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#EADCE2]/70 pt-3 text-xs dark:border-[#3A222D]">
+                  <span className="text-[#81747C]">{s.requirementsCount} task(s)</span>
                   <div className="flex items-center gap-3">
                     {s.formStatus !== 'COMPLETED' && s.formStatus !== 'ARCHIVED' && (
                       <button
                         type="button"
                         onClick={() => openTaskModal(s)}
-                        className="inline-flex items-center gap-1 font-semibold text-[#7b1e24] hover:underline dark:text-amber-300"
+                        className="inline-flex items-center gap-1 font-semibold text-[#5B1835] hover:underline dark:text-[#DFB9C7]"
                       >
                         <ListChecks className="h-3.5 w-3.5" />
                         Customize Tasks
@@ -387,7 +398,7 @@ export default function TeacherDashboardPage() {
                     ) : (
                       <Link
                         to={`/teacher/applications?templateId=${s.templateId}`}
-                        className="font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+                        className="font-semibold text-[#7B294B] hover:underline dark:text-[#C9829B]"
                       >
                         Verify Students →
                       </Link>
@@ -413,16 +424,16 @@ export default function TeacherDashboardPage() {
         maxWidth="max-w-2xl"
       >
         <form onSubmit={handleSaveTasks} className="space-y-4">
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-[#81747C] dark:text-[#C9B7BF]">
             Add your own unit-wise assignments, practicals, or custom tasks. Saving will sync
             these tasks to all assigned students while keeping existing Pass/Incomplete statuses.
           </p>
 
-          <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+          <div className="max-h-60 space-y-2 overflow-y-auto pr-1">
             {taskList.map((t, idx) => (
               <div
                 key={t.key}
-                className="flex items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-2 text-xs dark:border-slate-800 dark:bg-slate-900"
+                className="flex items-center justify-between gap-2 rounded-xl border border-[#EADCE2] bg-[#FFF9F7] px-3 py-2 text-xs dark:border-[#3A222D] dark:bg-[#140A0F]"
               >
                 <div className="min-w-0 flex-1">
                   <input
@@ -435,16 +446,16 @@ export default function TeacherDashboardPage() {
                         )
                       )
                     }
-                    className="w-full bg-transparent font-semibold text-slate-900 outline-none dark:text-white"
+                    className="w-full bg-transparent font-semibold text-[#29232A] outline-none dark:text-white"
                   />
-                  <p className="text-[10px] text-slate-500">
+                  <p className="text-[10px] text-[#81747C]">
                     Type: {t.type} {t.requiresUpload ? '• Upload Required' : ''}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setTaskList((prev) => prev.filter((_, i) => i !== idx))}
-                  className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                  className="rounded-lg p-1.5 text-[#81747C] hover:bg-rose-50 hover:text-rose-600"
                   title="Remove task"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
@@ -453,8 +464,8 @@ export default function TeacherDashboardPage() {
             ))}
           </div>
 
-          <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-800">
-            <p className="mb-2 text-xs font-semibold text-slate-700 dark:text-slate-200">
+          <div className="soft-rose-panel p-3.5">
+            <p className="mb-2 text-xs font-bold text-[#5B1835] dark:text-[#DFB9C7]">
               Add New Custom Task / Unit
             </p>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-12">
@@ -463,12 +474,12 @@ export default function TeacherDashboardPage() {
                 value={newTaskLabel}
                 onChange={(e) => setNewTaskLabel(e.target.value)}
                 placeholder="e.g. Unit 3 Assignment & Viva"
-                className="sm:col-span-6 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs outline-none focus:border-[#7b1e24] dark:border-slate-700 dark:bg-slate-950"
+                className="input-burgundy py-2 text-xs sm:col-span-6"
               />
               <select
                 value={newTaskType}
                 onChange={(e) => setNewTaskType(e.target.value)}
-                className="sm:col-span-3 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs dark:border-slate-700 dark:bg-slate-950"
+                className="input-burgundy py-2 text-xs sm:col-span-3"
               >
                 <option value="assignment">Assignment</option>
                 <option value="practical">Practical</option>
@@ -481,18 +492,18 @@ export default function TeacherDashboardPage() {
               <button
                 type="button"
                 onClick={handleAddCustomTask}
-                className="sm:col-span-3 inline-flex items-center justify-center gap-1 rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-[#7b1e24] dark:bg-[#7b1e24]"
+                className="btn-primary py-2 text-xs sm:col-span-3"
               >
                 <Plus className="h-3.5 w-3.5" />
                 Add Task
               </button>
             </div>
-            <label className="mt-2 inline-flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+            <label className="mt-2 inline-flex items-center gap-2 text-xs text-[#29232A] dark:text-[#E7D8DF]">
               <input
                 type="checkbox"
                 checked={newTaskUpload}
                 onChange={(e) => setNewTaskUpload(e.target.checked)}
-                className="rounded border-slate-300"
+                className="rounded border-[#C9829B]"
               />
               Require student file upload for this task
             </label>
@@ -502,14 +513,14 @@ export default function TeacherDashboardPage() {
             <button
               type="button"
               onClick={() => setTaskModalScope(null)}
-              className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium dark:border-slate-700"
+              className="btn-secondary px-4 py-2 text-sm"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={savingTasks || taskList.length === 0}
-              className="rounded-xl bg-[#7b1e24] px-4 py-2 text-sm font-semibold text-white hover:bg-[#64171c] disabled:opacity-60"
+              className="btn-primary px-4 py-2 text-sm"
             >
               {savingTasks ? 'Syncing...' : 'Save & Sync to Students'}
             </button>

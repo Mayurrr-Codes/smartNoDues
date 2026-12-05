@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   CheckCircle2,
@@ -18,9 +18,11 @@ import { Modal } from '../../components/ui/Modal';
 import EmptyState from '../../components/ui/EmptyState';
 import { SkeletonTable } from '../../components/ui/Skeleton';
 import { formatDateTime } from '../../utils/formatters';
+import { usePageGsap } from '../../utils/animations';
 
 export default function TeacherApplicationsPage() {
   const toast = useToast();
+  const containerRef = useRef(null);
   const [searchParams, setSearchParams] = useSearchParams();
   const templateIdFilter = searchParams.get('templateId') || '';
 
@@ -37,6 +39,8 @@ export default function TeacherApplicationsPage() {
   const [reqChecklist, setReqChecklist] = useState([]);
   const [remarks, setRemarks] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  usePageGsap(containerRef, [!loading]);
 
   const loadItems = async () => {
     setLoading(true);
@@ -134,12 +138,12 @@ export default function TeacherApplicationsPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+    <div ref={containerRef} className="space-y-6">
+      <div className="gsap-hero">
+        <h1 className="text-2xl font-extrabold tracking-tight text-[#29232A] dark:text-white">
           Student Clearance Verifications
         </h1>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+        <p className="mt-1 text-sm text-[#81747C] dark:text-[#C9B7BF]">
           Independently verify assigned subject & department requirements, inspect uploads, and
           re-verify resubmissions.
         </p>
@@ -155,13 +159,13 @@ export default function TeacherApplicationsPage() {
           }}
           className="relative flex-1 sm:max-w-xs"
         >
-          <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+          <Search className="absolute left-3 top-2.5 h-4 w-4 text-[#81747C]" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search student, enrollment, subject..."
-            className="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-900"
+            className="input-burgundy py-2 pl-9 pr-3"
           />
         </form>
 
@@ -174,7 +178,7 @@ export default function TeacherApplicationsPage() {
                 setSearchParams(searchParams, { replace: true });
                 setPage(1);
               }}
-              className="inline-flex items-center gap-1 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300"
+              className="btn-soft px-3 py-2 text-xs"
             >
               Filtered by Form
               <X className="h-3.5 w-3.5" />
@@ -186,7 +190,7 @@ export default function TeacherApplicationsPage() {
               setCategory(e.target.value);
               setPage(1);
             }}
-            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
+            className="input-burgundy w-auto py-2"
           >
             <option value="ALL">All Categories</option>
             <option value="SUBJECT">Subject Clearances</option>
@@ -199,7 +203,7 @@ export default function TeacherApplicationsPage() {
               setStatus(e.target.value);
               setPage(1);
             }}
-            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
+            className="input-burgundy w-auto py-2"
           >
             <option value="ALL">All Statuses</option>
             <option value="PENDING">Pending</option>
@@ -222,7 +226,7 @@ export default function TeacherApplicationsPage() {
         <div className="card-surface overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50/70 text-xs uppercase text-slate-500 dark:border-slate-800 dark:bg-slate-800/50">
+              <thead className="table-head-burgundy">
                 <tr>
                   <th className="px-4 py-3">Student</th>
                   <th className="px-4 py-3">Branch / Sem</th>
@@ -232,37 +236,39 @@ export default function TeacherApplicationsPage() {
                   <th className="px-4 py-3 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-[#EADCE2]/70 dark:divide-[#3A222D]">
                 {items.map((item) => (
-                  <tr key={item._id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/30">
+                  <tr key={item._id} className="table-row-burgundy">
                     <td className="px-4 py-3">
-                      <p className="font-semibold text-slate-900 dark:text-white">
+                      <p className="font-semibold text-[#29232A] dark:text-white">
                         {item.student?.name}
                       </p>
-                      <p className="font-mono text-xs text-slate-500">
+                      <p className="font-mono text-xs text-[#81747C]">
                         {item.student?.enrollmentNumber}
                       </p>
                     </td>
                     <td className="px-4 py-3 text-xs">
-                      <span className="font-semibold">{item.department?.code}</span> • Sem{' '}
-                      {item.semester}
-                      <p className="text-slate-400">{item.application?.applicationNumber}</p>
+                      <span className="font-semibold text-[#5B1835] dark:text-[#DFB9C7]">
+                        {item.department?.code}
+                      </span>{' '}
+                      • Sem {item.semester}
+                      <p className="text-[#81747C]">{item.application?.applicationNumber}</p>
                     </td>
                     <td className="px-4 py-3">
-                      <p className="font-medium text-slate-900 dark:text-slate-100">
+                      <p className="font-semibold text-[#29232A] dark:text-[#FFF9F7]">
                         {item.category === 'SUBJECT'
                           ? `${item.subjectName} (${item.subjectCode})`
                           : item.departmentName}
                       </p>
-                      <span className="text-[11px] uppercase text-slate-400">
+                      <span className="text-[11px] uppercase text-[#81747C]">
                         {item.category}
                         {item.template?.title ? ` • ${item.template.title}` : ''}
                       </span>
                     </td>
-                    <td className="px-4 py-3 text-xs text-slate-600 dark:text-slate-400">
+                    <td className="px-4 py-3 text-xs text-[#81747C]">
                       {item.requirements?.length || 0} item(s)
                       {item.attachments?.length > 0 && (
-                        <span className="ml-2 inline-flex items-center gap-1 rounded bg-blue-50 px-1.5 py-0.5 text-[10px] font-medium text-blue-700 dark:bg-blue-950/60 dark:text-blue-300">
+                        <span className="ml-2 inline-flex items-center gap-1 rounded-md bg-[#F5E9ED] px-1.5 py-0.5 text-[10px] font-semibold text-[#5B1835] dark:bg-[#2E1520] dark:text-[#DFB9C7]">
                           <Paperclip className="h-3 w-3" />
                           {item.attachments.length}
                         </span>
@@ -274,7 +280,7 @@ export default function TeacherApplicationsPage() {
                     <td className="px-4 py-3 text-right">
                       <button
                         onClick={() => openVerifyModal(item)}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-700"
+                        className="btn-primary px-3 py-1.5 text-xs"
                       >
                         {item.status === 'UNDER_REVIEW' ? (
                           <>
@@ -316,14 +322,18 @@ export default function TeacherApplicationsPage() {
       >
         {activeItem && (
           <div className="space-y-5">
-            <div className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-3 dark:bg-slate-800/50">
-              <span className="text-xs font-medium text-slate-500">Current Clearance Status</span>
+            <div className="soft-rose-panel flex items-center justify-between px-4 py-3">
+              <span className="text-xs font-semibold text-[#5B1835] dark:text-[#DFB9C7]">
+                Current Clearance Status
+              </span>
               <StatusBadge status={activeItem.status} />
             </div>
 
             {activeItem.studentResponseNote && (
-              <div className="rounded-xl border border-blue-200 bg-blue-50/70 p-3.5 text-xs text-blue-900 dark:border-blue-900/50 dark:bg-blue-950/30 dark:text-blue-200">
-                <p className="font-semibold">Student Resubmission Note:</p>
+              <div className="rounded-xl border border-[#C9829B]/50 bg-[#F5E9ED]/70 p-3.5 text-xs text-[#29232A] dark:border-[#7B294B] dark:bg-[#2D1420] dark:text-[#FFF9F7]">
+                <p className="font-bold text-[#5B1835] dark:text-[#DFB9C7]">
+                  Student Resubmission Note:
+                </p>
                 <p className="mt-1">{activeItem.studentResponseNote}</p>
               </div>
             )}
@@ -331,7 +341,7 @@ export default function TeacherApplicationsPage() {
             {/* Uploaded Attachments */}
             {activeItem.attachments?.length > 0 && (
               <div>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+                <p className="mb-2 text-xs font-bold uppercase tracking-wider text-[#81747C]">
                   Student Uploaded Documents
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -341,7 +351,7 @@ export default function TeacherApplicationsPage() {
                       href={file.path}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-indigo-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-indigo-400"
+                      className="btn-soft px-3 py-1.5 text-xs"
                     >
                       <FileText className="h-3.5 w-3.5" />
                       {file.originalName}
@@ -354,7 +364,7 @@ export default function TeacherApplicationsPage() {
             {/* Requirements Checklist */}
             <div>
               <div className="mb-2 flex items-center justify-between">
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#81747C]">
                   Requirement Verification Checklist
                 </p>
                 {activeItem.status !== 'APPROVED' &&
@@ -366,7 +376,7 @@ export default function TeacherApplicationsPage() {
                           prev.map((r) => ({ ...r, status: 'APPROVED' }))
                         )
                       }
-                      className="text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+                      className="text-xs font-semibold text-[#5B1835] hover:underline dark:text-[#DFB9C7]"
                     >
                       Mark All Pass
                     </button>
@@ -376,13 +386,13 @@ export default function TeacherApplicationsPage() {
                 {reqChecklist.map((reqItem) => (
                   <div
                     key={reqItem.key}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 p-3 dark:border-slate-800"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#EADCE2] bg-[#FFF9F7]/50 p-3 dark:border-[#3A222D] dark:bg-[#140A0F]"
                   >
                     <div>
-                      <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
+                      <p className="text-sm font-semibold text-[#29232A] dark:text-[#FFF9F7]">
                         {reqItem.label}
                       </p>
-                      <p className="text-[11px] text-slate-400">
+                      <p className="text-[11px] text-[#81747C]">
                         {reqItem.required ? 'Mandatory' : 'Optional'}
                         {reqItem.requiresUpload ? ' • File Upload Expected' : ''}
                       </p>
@@ -395,8 +405,8 @@ export default function TeacherApplicationsPage() {
                           onClick={() => toggleRequirementStatus(reqItem.key, 'APPROVED')}
                           className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                             reqItem.status === 'APPROVED'
-                              ? 'bg-emerald-600 text-white'
-                              : 'border border-slate-200 text-slate-600 dark:border-slate-700 dark:text-slate-300'
+                              ? 'bg-emerald-600 text-white shadow-2xs'
+                              : 'border border-[#EADCE2] text-[#81747C] hover:border-emerald-300 dark:border-[#3A222D]'
                           }`}
                         >
                           Pass
@@ -406,8 +416,8 @@ export default function TeacherApplicationsPage() {
                           onClick={() => toggleRequirementStatus(reqItem.key, 'REJECTED')}
                           className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                             reqItem.status === 'REJECTED'
-                              ? 'bg-rose-600 text-white'
-                              : 'border border-slate-200 text-slate-600 dark:border-slate-700 dark:text-slate-300'
+                              ? 'bg-rose-600 text-white shadow-2xs'
+                              : 'border border-[#EADCE2] text-[#81747C] hover:border-rose-300 dark:border-[#3A222D]'
                           }`}
                         >
                           Incomplete
@@ -424,7 +434,7 @@ export default function TeacherApplicationsPage() {
             {activeItem.application?.status !== 'APPROVED' && (
               <>
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-[#5B1835] dark:text-[#DFB9C7]">
                     Faculty Remarks (Mandatory for Rejection / Additional Work)
                   </label>
                   <textarea
@@ -432,19 +442,19 @@ export default function TeacherApplicationsPage() {
                     value={remarks}
                     onChange={(e) => setRemarks(e.target.value)}
                     placeholder="Add feedback, missing lab details, or approval note..."
-                    className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-900"
+                    className="input-burgundy"
                   />
                 </div>
 
                 {hasIncompleteReq && (
-                  <div className="rounded-xl border border-blue-200 bg-blue-50 p-3 text-xs text-blue-900 dark:border-blue-900/50 dark:bg-blue-950/30 dark:text-blue-200">
+                  <div className="soft-rose-panel p-3 text-xs text-[#5B1835] dark:text-[#DFB9C7]">
                     {passedCount} of {reqChecklist.length} task(s) marked Pass; remaining marked
                     Incomplete. Approving will submit your clearance while showing the exact task
                     progress to the HOD.
                   </div>
                 )}
 
-                <div className="flex flex-wrap justify-end gap-2.5 border-t border-slate-200 pt-4 dark:border-slate-800">
+                <div className="flex flex-wrap justify-end gap-2.5 border-t border-[#EADCE2] pt-4 dark:border-[#3A222D]">
                   <button
                     type="button"
                     disabled={submitting}
@@ -458,7 +468,7 @@ export default function TeacherApplicationsPage() {
                     type="button"
                     disabled={submitting}
                     onClick={() => handleDecision('APPROVED')}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-soft hover:bg-emerald-700 disabled:opacity-50"
                   >
                     <CheckCircle2 className="h-4 w-4" />
                     {submitting ? 'Saving...' : 'Approve Clearance'}
@@ -469,8 +479,8 @@ export default function TeacherApplicationsPage() {
 
             {/* History */}
             {activeItem.history?.length > 0 && (
-              <div className="border-t border-slate-200 pt-4 dark:border-slate-800">
-                <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
+              <div className="border-t border-[#EADCE2] pt-4 dark:border-[#3A222D]">
+                <div className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#81747C]">
                   <History className="h-3.5 w-3.5" />
                   Verification History
                 </div>
@@ -478,13 +488,13 @@ export default function TeacherApplicationsPage() {
                   {activeItem.history.map((h, i) => (
                     <div key={i} className="flex justify-between gap-2">
                       <div>
-                        <span className="font-semibold text-slate-800 dark:text-slate-200">
+                        <span className="font-semibold text-[#29232A] dark:text-white">
                           {h.actorName}
                         </span>{' '}
-                        <span className="text-slate-500">({h.action})</span>
-                        {h.remarks && <p className="text-slate-500">{h.remarks}</p>}
+                        <span className="text-[#7B294B] dark:text-[#C9829B]">({h.action})</span>
+                        {h.remarks && <p className="text-[#81747C]">{h.remarks}</p>}
                       </div>
-                      <span className="text-slate-400 whitespace-nowrap">
+                      <span className="whitespace-nowrap text-[#81747C]">
                         {formatDateTime(h.timestamp)}
                       </span>
                     </div>

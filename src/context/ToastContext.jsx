@@ -42,10 +42,17 @@ export const ToastProvider = ({ children }) => {
                 : Info;
             const iconColor =
               t.type === 'success'
-                ? 'text-emerald-500'
+                ? 'text-emerald-600 dark:text-emerald-400'
                 : t.type === 'error'
-                ? 'text-rose-500'
-                : 'text-indigo-500';
+                ? 'text-rose-600 dark:text-rose-400'
+                : 'text-[#5B1835] dark:text-[#C9829B]';
+
+            const accentBar =
+              t.type === 'success'
+                ? 'bg-emerald-500'
+                : t.type === 'error'
+                ? 'bg-rose-500'
+                : 'bg-[#5B1835]';
 
             return (
               <motion.div
@@ -53,20 +60,21 @@ export const ToastProvider = ({ children }) => {
                 initial={{ opacity: 0, y: 16, scale: 0.96 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 8, scale: 0.96 }}
-                className="pointer-events-auto flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-3.5 shadow-lg dark:border-slate-800 dark:bg-slate-900"
+                className="pointer-events-auto relative flex items-start gap-3 overflow-hidden rounded-2xl border border-[#EADCE2] bg-white p-3.5 pl-4 shadow-elevated dark:border-[#3A222D] dark:bg-[#1B0E14]"
               >
+                <span className={`absolute bottom-0 left-0 top-0 w-1 ${accentBar}`} />
                 <Icon className={`mt-0.5 h-5 w-5 shrink-0 ${iconColor}`} />
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                  <p className="text-sm font-semibold text-[#29232A] dark:text-[#FFF9F7]">
                     {t.title}
                   </p>
-                  <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
+                  <p className="mt-0.5 text-xs text-[#81747C] dark:text-[#C9B7BF]">
                     {t.message}
                   </p>
                 </div>
                 <button
                   onClick={() => removeToast(t.id)}
-                  className="rounded-md p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800"
+                  className="rounded-lg p-1 text-[#81747C] hover:bg-[#F5E9ED] hover:text-[#5B1835] dark:hover:bg-[#2E1520]"
                 >
                   <X className="h-4 w-4" />
                 </button>

@@ -30,6 +30,7 @@ import { ConfirmDialog } from '../../components/ui/Modal';
 import EmptyState from '../../components/ui/EmptyState';
 import { SkeletonTable } from '../../components/ui/Skeleton';
 import { formatDateTime } from '../../utils/formatters';
+import { usePageGsap } from '../../utils/animations';
 
 const ACCEPTED_FILE_EXTENSIONS = ['.xlsx', '.xls', '.csv', '.pdf'];
 
@@ -39,6 +40,7 @@ const createClientKey = () =>
 export default function HodTeacherRegistrationPage() {
   const { user } = useAuth();
   const toast = useToast();
+  const containerRef = useRef(null);
   const [searchParams, setSearchParams] = useSearchParams();
   const initialTab = ['bulk', 'single', 'history'].includes(searchParams.get('tab'))
     ? searchParams.get('tab')
@@ -132,6 +134,8 @@ export default function HodTeacherRegistrationPage() {
   useEffect(() => {
     loadMetadataAndSummary();
   }, [loadMetadataAndSummary]);
+
+  usePageGsap(containerRef, [activeTab]);
 
   const loadHistory = useCallback(async () => {
     setHistoryLoading(true);
@@ -436,12 +440,12 @@ export default function HodTeacherRegistrationPage() {
   );
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+    <div ref={containerRef} className="space-y-6">
+      <div className="gsap-hero">
+        <h1 className="text-2xl font-extrabold tracking-tight text-[#29232A] dark:text-white">
           Teacher Registration Management
         </h1>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+        <p className="mt-1 text-sm text-[#81747C] dark:text-[#C9B7BF]">
           Onboard faculty accounts individually or in bulk (Excel, CSV, PDF) and deliver login
           credentials securely via Brevo.
         </p>
@@ -454,14 +458,14 @@ export default function HodTeacherRegistrationPage() {
           value={summary?.totalRegistered ?? 0}
           subtitle={`${summary?.activeAccounts ?? 0} active teacher account(s)`}
           icon={UserCog}
-          accent="indigo"
+          accent="burgundy"
         />
         <StatCard
           title="Accepted by Brevo"
           value={summary?.acceptedByBrevo ?? 0}
           subtitle="Queued / accepted by Brevo API"
           icon={Send}
-          accent="blue"
+          accent="indigo"
         />
         <StatCard
           title="Confirmed Delivered"
@@ -480,7 +484,7 @@ export default function HodTeacherRegistrationPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3 dark:border-slate-800">
+      <div className="flex flex-wrap gap-2 border-b border-[#EADCE2] pb-3 dark:border-[#3A222D]">
         {[
           { id: 'bulk', label: 'Bulk Teacher Registration', icon: FileSpreadsheet },
           { id: 'single', label: 'Single Teacher Registration', icon: UserPlus },
@@ -494,9 +498,7 @@ export default function HodTeacherRegistrationPage() {
               type="button"
               onClick={() => switchTab(t.id)}
               className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${
-                active
-                  ? 'bg-indigo-600 text-white shadow-sm'
-                  : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800'
+                active ? 'bg-[#5B1835] text-white shadow-soft' : 'btn-secondary py-2'
               }`}
             >
               <Icon className="h-4 w-4" />
@@ -566,8 +568,8 @@ export default function HodTeacherRegistrationPage() {
               onClick={() => fileInputRef.current?.click()}
               className={`flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-10 text-center transition ${
                 dragOver
-                  ? 'border-indigo-500 bg-indigo-50/70 dark:bg-indigo-950/30'
-                  : 'border-slate-300 bg-slate-50/70 hover:border-indigo-400 hover:bg-indigo-50/30 dark:border-slate-700 dark:bg-slate-950/40'
+                  ? 'border-[#5B1835] bg-[#F5E9ED]/80 dark:bg-[#2D1420]/60'
+                  : 'border-[#EADCE2] bg-[#FFF9F7] hover:border-[#C9829B] hover:bg-[#F5E9ED]/45 dark:border-[#3A222D] dark:bg-[#140A0F]'
               }`}
             >
               <input
@@ -581,7 +583,7 @@ export default function HodTeacherRegistrationPage() {
                 }}
                 className="hidden"
               />
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-600 dark:bg-indigo-950 dark:text-indigo-400">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F5E9ED] text-[#5B1835] dark:bg-[#2E1520] dark:text-[#DFB9C7]">
                 <FileUp className="h-6 w-6" />
               </div>
               <p className="mt-3 text-sm font-semibold text-slate-800 dark:text-slate-100">
@@ -663,7 +665,7 @@ export default function HodTeacherRegistrationPage() {
                     type="button"
                     onClick={() => setConfirmBulkOpen(true)}
                     disabled={validPreviewCount === 0 || registeringBulk}
-                    className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="btn-primary px-4 py-2 text-xs"
                   >
                     <Send className="h-3.5 w-3.5" />
                     Register All Teachers ({validPreviewCount})
@@ -992,7 +994,7 @@ export default function HodTeacherRegistrationPage() {
               <button
                 type="submit"
                 disabled={singleSubmitting}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:opacity-60"
+                className="btn-primary w-full py-2.5"
               >
                 <UserPlus className="h-4 w-4" />
                 {singleSubmitting ? 'Registering & Sending Email...' : 'Register Teacher'}

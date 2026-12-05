@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -15,11 +15,13 @@ import StatusBadge from '../../components/ui/StatusBadge';
 import ProgressBar from '../../components/ui/ProgressBar';
 import { Modal } from '../../components/ui/Modal';
 import { formatDate, formatDateTime } from '../../utils/formatters';
+import { usePageGsap } from '../../utils/animations';
 
 export default function StudentApplicationDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const toast = useToast();
+  const containerRef = useRef(null);
 
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState(null);
@@ -51,6 +53,8 @@ export default function StudentApplicationDetailPage() {
   useEffect(() => {
     loadDetail();
   }, [id]);
+
+  usePageGsap(containerRef, [Boolean(data)]);
 
   const handleResubmit = async (e) => {
     e.preventDefault();
@@ -111,7 +115,7 @@ export default function StudentApplicationDetailPage() {
 
   if (loading || !data) {
     return (
-      <div className="py-12 text-center text-sm text-slate-500">
+      <div className="py-12 text-center text-sm text-[#81747C]">
         Loading application details...
       </div>
     );
@@ -122,23 +126,23 @@ export default function StudentApplicationDetailPage() {
   const deptClearances = clearances.filter((c) => c.category === 'DEPARTMENT');
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div ref={containerRef} className="space-y-6">
+      <div className="gsap-hero flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <button
             onClick={() => navigate('/student/applications')}
-            className="rounded-xl border border-slate-200 p-2 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300"
+            className="btn-secondary p-2.5"
           >
             <ArrowLeft className="h-4 w-4" />
           </button>
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-xl font-bold text-slate-900 dark:text-white">
+              <h1 className="text-xl font-extrabold text-[#29232A] dark:text-white">
                 {application.applicationNumber}
               </h1>
               <StatusBadge status={application.status} />
             </div>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-[#81747C]">
               {application.formSnapshot?.title} • Submitted {formatDate(application.submittedAt)}
             </p>
           </div>
@@ -147,7 +151,7 @@ export default function StudentApplicationDetailPage() {
         {application.certificate && (
           <a
             href={`${API_BASE_URL}/student/certificates/${application.certificate._id}/pdf`}
-            className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700"
+            className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-soft hover:bg-emerald-700"
           >
             <Download className="h-4 w-4" />
             Download Digital Certificate
@@ -163,11 +167,11 @@ export default function StudentApplicationDetailPage() {
         />
 
         {application.hodRemarks && (
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs dark:border-slate-800 dark:bg-slate-800/50">
-            <p className="font-semibold text-slate-800 dark:text-slate-200">
+          <div className="soft-rose-panel p-3.5 text-xs">
+            <p className="font-bold text-[#5B1835] dark:text-[#DFB9C7]">
               HOD Remarks ({application.hodReviewedBy?.name || 'HOD'}):
             </p>
-            <p className="mt-1 text-slate-600 dark:text-slate-300">{application.hodRemarks}</p>
+            <p className="mt-1 text-[#29232A] dark:text-[#E7D8DF]">{application.hodRemarks}</p>
           </div>
         )}
       </div>
@@ -176,17 +180,17 @@ export default function StudentApplicationDetailPage() {
       <div className="card-surface p-5">
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F5E9ED] text-[#5B1835] dark:bg-[#2E1520] dark:text-[#DFB9C7]">
               <Wallet className="h-5 w-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-sm font-bold text-slate-900 dark:text-white">
+                <h2 className="text-sm font-bold text-[#29232A] dark:text-white">
                   Institutional Fee Verification
                 </h2>
                 <StatusBadge status={feeVerification?.status || 'Under Verification'} />
               </div>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-[#81747C]">
                 {feeVerification?.remarks || 'Awaiting HOD fee ledger confirmation.'}
                 {feeVerification?.amountDue > 0 && (
                   <strong className="ml-2 text-rose-600">
@@ -195,7 +199,7 @@ export default function StudentApplicationDetailPage() {
                 )}
               </p>
               {feeVerification?.receiptNumber && (
-                <p className="mt-0.5 font-mono text-[11px] text-slate-400">
+                <p className="mt-0.5 font-mono text-[11px] text-[#81747C]">
                   Receipt: {feeVerification.receiptNumber}
                 </p>
               )}
@@ -208,7 +212,7 @@ export default function StudentApplicationDetailPage() {
                 setReceiptNumber(feeVerification?.receiptNumber || '');
                 setFeeModalOpen(true);
               }}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-300"
+              className="btn-soft px-3.5 py-2 text-xs"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               Request Fee Re-verification
@@ -218,20 +222,20 @@ export default function StudentApplicationDetailPage() {
       </div>
 
       {/* Subject Clearances */}
-      <div className="space-y-3">
-        <h2 className="text-base font-bold text-slate-900 dark:text-white">
+      <div className="gsap-reveal space-y-3">
+        <h2 className="text-base font-bold text-[#29232A] dark:text-white">
           Subject Clearances ({subjects.length})
         </h2>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {subjects.map((item) => (
-            <div key={item._id} className="card-surface flex flex-col justify-between p-5">
+            <div key={item._id} className="card-surface-hover flex flex-col justify-between p-5">
               <div>
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                    <h3 className="text-base font-bold text-[#29232A] dark:text-white">
                       {item.subjectName}
                     </h3>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-[#81747C]">
                       {item.subjectCode} • Faculty: {item.verifier?.name}
                     </p>
                   </div>
@@ -242,9 +246,11 @@ export default function StudentApplicationDetailPage() {
                   {item.requirements?.map((r) => (
                     <div
                       key={r.key}
-                      className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-1.5 text-xs dark:bg-slate-800/50"
+                      className="flex items-center justify-between rounded-xl border border-[#EADCE2]/70 bg-[#FFF9F7] px-3 py-1.5 text-xs dark:border-[#3A222D] dark:bg-[#140A0F]"
                     >
-                      <span className="text-slate-700 dark:text-slate-200">{r.label}</span>
+                      <span className="font-medium text-[#29232A] dark:text-[#E7D8DF]">
+                        {r.label}
+                      </span>
                       <StatusBadge status={r.status} />
                     </div>
                   ))}
@@ -255,7 +261,7 @@ export default function StudentApplicationDetailPage() {
                     className={`mt-3 rounded-xl p-3 text-xs ${
                       item.status === 'REJECTED'
                         ? 'border border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-200'
-                        : 'bg-slate-50 text-slate-600 dark:bg-slate-800/40 dark:text-slate-300'
+                        : 'soft-rose-panel text-[#29232A] dark:text-[#E7D8DF]'
                     }`}
                   >
                     <p className="font-semibold">Faculty Remark:</p>
@@ -271,7 +277,7 @@ export default function StudentApplicationDetailPage() {
                         href={f.path}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2 py-1 text-[11px] font-medium text-indigo-600 dark:border-slate-700 dark:text-indigo-400"
+                        className="btn-soft px-2 py-1 text-[11px]"
                       >
                         <FileText className="h-3 w-3" />
                         {f.originalName}
@@ -282,18 +288,18 @@ export default function StudentApplicationDetailPage() {
               </div>
 
               {item.status !== 'APPROVED' && application.status !== 'APPROVED' && (
-                <div className="mt-4 flex justify-end border-t border-slate-100 pt-3 dark:border-slate-800">
+                <div className="mt-4 flex justify-end border-t border-[#EADCE2]/70 pt-3 dark:border-[#3A222D]">
                   <button
                     onClick={() => {
                       setResubmitItem(item);
                       setResponseNote('');
                       setFiles([]);
                     }}
-                    className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
+                    className={
                       item.status === 'REJECTED'
-                        ? 'bg-rose-600 text-white hover:bg-rose-700'
-                        : 'border border-slate-200 text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200'
-                    }`}
+                        ? 'inline-flex items-center gap-1.5 rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-rose-700'
+                        : 'btn-secondary px-3.5 py-2 text-xs'
+                    }
                   >
                     <Upload className="h-3.5 w-3.5" />
                     {item.status === 'REJECTED'
@@ -308,39 +314,39 @@ export default function StudentApplicationDetailPage() {
       </div>
 
       {/* Department Clearances */}
-      <div className="space-y-3">
-        <h2 className="text-base font-bold text-slate-900 dark:text-white">
+      <div className="gsap-reveal space-y-3">
+        <h2 className="text-base font-bold text-[#29232A] dark:text-white">
           Department & Institutional Clearances ({deptClearances.length})
         </h2>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {deptClearances.map((item) => (
-            <div key={item._id} className="card-surface flex flex-col justify-between p-4">
+            <div key={item._id} className="card-surface-hover flex flex-col justify-between p-4">
               <div>
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                    <h3 className="text-sm font-bold text-[#29232A] dark:text-white">
                       {item.departmentName}
                     </h3>
-                    <p className="text-xs text-slate-500">Verifier: {item.verifier?.name}</p>
+                    <p className="text-xs text-[#81747C]">Verifier: {item.verifier?.name}</p>
                   </div>
                   <StatusBadge status={item.status} />
                 </div>
                 {item.remarks && (
-                  <p className="mt-2.5 rounded-lg bg-slate-50 p-2 text-xs text-slate-600 dark:bg-slate-800/50 dark:text-slate-300">
+                  <p className="mt-2.5 rounded-lg bg-[#F5E9ED]/70 p-2 text-xs text-[#29232A] dark:bg-[#24121B] dark:text-[#E7D8DF]">
                     {item.remarks}
                   </p>
                 )}
               </div>
 
               {item.status !== 'APPROVED' && application.status !== 'APPROVED' && (
-                <div className="mt-3 flex justify-end border-t border-slate-100 pt-2.5 dark:border-slate-800">
+                <div className="mt-3 flex justify-end border-t border-[#EADCE2]/70 pt-2.5 dark:border-[#3A222D]">
                   <button
                     onClick={() => {
                       setResubmitItem(item);
                       setResponseNote('');
                       setFiles([]);
                     }}
-                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
+                    className="btn-secondary px-2.5 py-1.5 text-xs"
                   >
                     <Upload className="h-3 w-3" />
                     Submit / Re-verify
@@ -354,26 +360,26 @@ export default function StudentApplicationDetailPage() {
 
       {/* Audit Timeline */}
       {logs?.length > 0 && (
-        <div className="card-surface p-5">
-          <h3 className="mb-3 text-sm font-bold text-slate-900 dark:text-white">
+        <div className="gsap-reveal card-surface p-5">
+          <h3 className="mb-3 text-sm font-bold text-[#29232A] dark:text-white">
             Application Timeline
           </h3>
           <div className="space-y-2.5">
             {logs.map((l) => (
               <div
                 key={l._id}
-                className="flex flex-col justify-between gap-1 border-b border-slate-100 pb-2 text-xs last:border-0 sm:flex-row dark:border-slate-800"
+                className="flex flex-col justify-between gap-1 border-b border-[#EADCE2]/70 pb-2 text-xs last:border-0 sm:flex-row dark:border-[#3A222D]"
               >
                 <div>
-                  <span className="font-semibold text-slate-900 dark:text-slate-100">
+                  <span className="font-semibold text-[#29232A] dark:text-white">
                     {l.actorName}
                   </span>{' '}
-                  <span className="text-indigo-600 dark:text-indigo-400">
+                  <span className="font-semibold text-[#7B294B] dark:text-[#C9829B]">
                     ({l.action.replace(/_/g, ' ')})
                   </span>
-                  {l.remarks && <p className="text-slate-500">{l.remarks}</p>}
+                  {l.remarks && <p className="text-[#81747C]">{l.remarks}</p>}
                 </div>
-                <span className="text-slate-400">{formatDateTime(l.createdAt)}</span>
+                <span className="text-[#81747C]">{formatDateTime(l.createdAt)}</span>
               </div>
             ))}
           </div>
@@ -402,7 +408,7 @@ export default function StudentApplicationDetailPage() {
           )}
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">
+            <label className="mb-1 block text-xs font-semibold text-[#5B1835] dark:text-[#DFB9C7]">
               Resolution Note for Faculty
             </label>
             <textarea
@@ -411,12 +417,12 @@ export default function StudentApplicationDetailPage() {
               value={responseNote}
               onChange={(e) => setResponseNote(e.target.value)}
               placeholder="Explain what you completed or uploaded..."
-              className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm dark:border-slate-700 dark:bg-slate-900"
+              className="input-burgundy"
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">
+            <label className="mb-1 block text-xs font-semibold text-[#5B1835] dark:text-[#DFB9C7]">
               Attach Proof / Lab Record / Receipt (PDF, JPG, PNG, DOCX - max 5 MB)
             </label>
             <input
@@ -424,7 +430,7 @@ export default function StudentApplicationDetailPage() {
               multiple
               accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx"
               onChange={(e) => setFiles(Array.from(e.target.files || []))}
-              className="w-full rounded-xl border border-slate-200 bg-white p-2 text-xs dark:border-slate-700 dark:bg-slate-900"
+              className="input-burgundy p-2 text-xs"
             />
           </div>
 
@@ -432,15 +438,11 @@ export default function StudentApplicationDetailPage() {
             <button
               type="button"
               onClick={() => setResubmitItem(null)}
-              className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium dark:border-slate-700"
+              className="btn-secondary px-4 py-2 text-sm"
             >
               Cancel
             </button>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
-            >
+            <button type="submit" disabled={submitting} className="btn-primary px-4 py-2 text-sm">
               {submitting ? 'Uploading...' : 'Submit for Re-verification'}
             </button>
           </div>
@@ -456,7 +458,7 @@ export default function StudentApplicationDetailPage() {
       >
         <form onSubmit={handleFeeReverify} className="space-y-4">
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">
+            <label className="mb-1 block text-xs font-semibold text-[#5B1835] dark:text-[#DFB9C7]">
               Payment Receipt / Transaction ID
             </label>
             <input
@@ -465,12 +467,12 @@ export default function StudentApplicationDetailPage() {
               value={receiptNumber}
               onChange={(e) => setReceiptNumber(e.target.value)}
               placeholder="e.g., TXN-2026-8841"
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
+              className="input-burgundy py-2"
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">
+            <label className="mb-1 block text-xs font-semibold text-[#5B1835] dark:text-[#DFB9C7]">
               Remarks
             </label>
             <textarea
@@ -478,19 +480,19 @@ export default function StudentApplicationDetailPage() {
               value={feeRemarks}
               onChange={(e) => setFeeRemarks(e.target.value)}
               placeholder="e.g., Paid ₹4,500 balance via college portal."
-              className="w-full rounded-xl border border-slate-200 bg-white p-3 text-sm dark:border-slate-700 dark:bg-slate-900"
+              className="input-burgundy"
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">
+            <label className="mb-1 block text-xs font-semibold text-[#5B1835] dark:text-[#DFB9C7]">
               Upload Fee Receipt (Optional)
             </label>
             <input
               type="file"
               accept=".pdf,.jpg,.jpeg,.png"
               onChange={(e) => setReceiptFile(e.target.files?.[0] || null)}
-              className="w-full rounded-xl border border-slate-200 bg-white p-2 text-xs dark:border-slate-700 dark:bg-slate-900"
+              className="input-burgundy p-2 text-xs"
             />
           </div>
 
@@ -498,15 +500,11 @@ export default function StudentApplicationDetailPage() {
             <button
               type="button"
               onClick={() => setFeeModalOpen(false)}
-              className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium dark:border-slate-700"
+              className="btn-secondary px-4 py-2 text-sm"
             >
               Cancel
             </button>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
-            >
+            <button type="submit" disabled={submitting} className="btn-primary px-4 py-2 text-sm">
               {submitting ? 'Sending...' : 'Request Re-verification'}
             </button>
           </div>

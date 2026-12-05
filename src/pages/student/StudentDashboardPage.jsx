@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertCircle,
@@ -17,9 +17,11 @@ import StatusBadge from '../../components/ui/StatusBadge';
 import ProgressBar from '../../components/ui/ProgressBar';
 import { SkeletonCard } from '../../components/ui/Skeleton';
 import { formatDate } from '../../utils/formatters';
+import { usePageGsap } from '../../utils/animations';
 
 export default function StudentDashboardPage() {
   const toast = useToast();
+  const containerRef = useRef(null);
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState(null);
 
@@ -37,6 +39,8 @@ export default function StudentDashboardPage() {
     load();
   }, []);
 
+  usePageGsap(containerRef, [Boolean(data)]);
+
   if (loading) {
     return <SkeletonCard count={4} />;
   }
@@ -48,43 +52,46 @@ export default function StudentDashboardPage() {
   const certificates = data?.certificates || [];
 
   return (
-    <div className="space-y-6">
-      {/* Header + Student Profile Strip */}
-      <div className="card-surface flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
-        <div className="flex items-center gap-4">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400">
-            <GraduationCap className="h-6 w-6" />
+    <div ref={containerRef} className="space-y-6">
+      {/* Burgundy Student Welcome Banner */}
+      <div className="gsap-hero burgundy-hero-banner p-6 sm:p-7">
+        <div className="gsap-float pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-[#C9829B]/20 blur-2xl" />
+        <div className="relative flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div className="flex items-center gap-4">
+            <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl bg-white/15 p-3 text-white ring-1 ring-white/25 backdrop-blur-xs">
+              <GraduationCap className="h-7 w-7" />
+            </div>
+            <div>
+              <h1 className="text-xl font-extrabold tracking-tight text-white sm:text-2xl">
+                {profile.name}
+              </h1>
+              <p className="mt-0.5 text-xs text-[#F5E9ED]/90">
+                <span className="font-mono font-bold text-white">
+                  {profile.enrollmentNumber}
+                </span>{' '}
+                • {profile.department?.name} ({profile.department?.code}) • Semester{' '}
+                {profile.semester} ({profile.academicYear})
+              </p>
+            </div>
           </div>
-          <div>
-            <h1 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">
-              {profile.name}
-            </h1>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
-              <span className="font-mono font-semibold text-slate-700 dark:text-slate-200">
-                {profile.enrollmentNumber}
-              </span>{' '}
-              • {profile.department?.name} ({profile.department?.code}) • Semester {profile.semester}{' '}
-              ({profile.academicYear})
-            </p>
-          </div>
-        </div>
 
-        <div className="flex flex-wrap gap-2.5">
-          {primaryApp && (
+          <div className="flex flex-wrap gap-2.5">
+            {primaryApp && (
+              <Link
+                to={`/student/applications/${primaryApp._id}`}
+                className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-[#5B1835] shadow-soft transition hover:bg-[#FFF9F7]"
+              >
+                Open Clearance Tracker
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            )}
             <Link
-              to={`/student/applications/${primaryApp._id}`}
-              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700"
+              to="/student/applications"
+              className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white backdrop-blur-xs transition hover:bg-white/20"
             >
-              Open Clearance Tracker
-              <ArrowRight className="h-4 w-4" />
+              All Clearances
             </Link>
-          )}
-          <Link
-            to="/student/applications"
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
-          >
-            All Clearances
-          </Link>
+          </div>
         </div>
       </div>
 
@@ -95,7 +102,7 @@ export default function StudentDashboardPage() {
           value={applications.length}
           subtitle={`${releasedForms.length} active department form(s)`}
           icon={FilePlus2}
-          accent="blue"
+          accent="burgundy"
         />
         <StatCard
           title="Active Progress"
@@ -126,16 +133,16 @@ export default function StudentDashboardPage() {
 
       {/* Current Application Visual Clearance Tracker */}
       {primaryApp ? (
-        <div className="card-surface p-5 sm:p-6">
-          <div className="flex flex-col justify-between gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-center dark:border-slate-800">
+        <div className="gsap-reveal card-surface p-5 sm:p-6">
+          <div className="flex flex-col justify-between gap-3 border-b border-[#EADCE2] pb-4 sm:flex-row sm:items-center dark:border-[#3A222D]">
             <div>
               <div className="flex flex-wrap items-center gap-2.5">
-                <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+                <h2 className="text-lg font-bold text-[#29232A] dark:text-white">
                   {primaryApp.formSnapshot?.title || 'Current No-Dues Application'}
                 </h2>
                 <StatusBadge status={primaryApp.status} />
               </div>
-              <p className="mt-1 font-mono text-xs text-slate-500">
+              <p className="mt-1 font-mono text-xs text-[#81747C]">
                 {primaryApp.applicationNumber} • Submitted {formatDate(primaryApp.submittedAt)}
               </p>
             </div>
@@ -144,7 +151,7 @@ export default function StudentDashboardPage() {
               {primaryApp.certificate && (
                 <a
                   href={`${API_BASE_URL}/student/certificates/${primaryApp.certificate._id}/pdf`}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white shadow-2xs hover:bg-emerald-700"
                 >
                   <Download className="h-4 w-4" />
                   Download Certificate
@@ -152,7 +159,7 @@ export default function StudentDashboardPage() {
               )}
               <Link
                 to={`/student/applications/${primaryApp._id}`}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+                className="btn-primary px-3.5 py-2 text-xs"
               >
                 Manage & Upload Docs
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -163,7 +170,9 @@ export default function StudentDashboardPage() {
           <div className="mt-4">
             <ProgressBar
               value={primaryApp.overallProgress}
-              label={`Overall Clearance Progress (${primaryApp.clearances?.filter((c) => c.status === 'APPROVED').length || 0} of ${primaryApp.clearances?.length || 0} cleared)`}
+              label={`Overall Clearance Progress (${
+                primaryApp.clearances?.filter((c) => c.status === 'APPROVED').length || 0
+              } of ${primaryApp.clearances?.length || 0} cleared)`}
             />
           </div>
 
@@ -179,7 +188,7 @@ export default function StudentDashboardPage() {
                 </p>
                 <Link
                   to={`/student/applications/${primaryApp._id}`}
-                  className="mt-1.5 inline-block font-semibold text-indigo-600 underline dark:text-indigo-400"
+                  className="mt-1.5 inline-block font-semibold text-[#5B1835] underline dark:text-[#DFB9C7]"
                 >
                   Request Fee Re-verification →
                 </Link>
@@ -193,14 +202,14 @@ export default function StudentDashboardPage() {
               <Link
                 key={c._id}
                 to={`/student/applications/${primaryApp._id}`}
-                className="flex flex-col justify-between rounded-xl border border-slate-200/90 p-3.5 transition hover:border-indigo-300 dark:border-slate-800 dark:hover:border-indigo-700"
+                className="flex flex-col justify-between rounded-xl border border-[#EADCE2] bg-[#FFF9F7]/60 p-3.5 transition hover:border-[#C9829B] hover:bg-[#F5E9ED]/45 dark:border-[#3A222D] dark:bg-[#140A0F] dark:hover:border-[#7B294B]"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">
+                    <p className="truncate text-sm font-bold text-[#29232A] dark:text-white">
                       {c.category === 'SUBJECT' ? c.subjectName : c.departmentName}
                     </p>
-                    <p className="truncate text-xs text-slate-500">
+                    <p className="truncate text-xs text-[#81747C]">
                       {c.category === 'SUBJECT' ? `${c.subjectCode} • ` : ''}
                       {c.verifier?.name}
                     </p>
@@ -208,7 +217,7 @@ export default function StudentDashboardPage() {
                   <StatusBadge status={c.status} />
                 </div>
                 {c.remarks && (
-                  <p className="mt-2 truncate text-[11px] text-slate-500 dark:text-slate-400">
+                  <p className="mt-2 truncate text-[11px] text-[#81747C] dark:text-[#C9B7BF]">
                     Remark: {c.remarks}
                   </p>
                 )}
@@ -218,10 +227,10 @@ export default function StudentDashboardPage() {
         </div>
       ) : (
         <div className="card-surface p-8 text-center">
-          <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+          <h2 className="text-base font-bold text-[#29232A] dark:text-white">
             No No-Dues Forms Released Yet
           </h2>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-[#81747C]">
             When your department coordinator releases a No-Dues form for Semester {profile.semester},
             it will appear here automatically and you will receive a notification.
           </p>

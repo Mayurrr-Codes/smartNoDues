@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { History, Plus, RefreshCw, Trash2, UserCheck } from 'lucide-react';
 import api, { getErrorMessage } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
@@ -7,9 +7,11 @@ import { ConfirmDialog, Modal } from '../../components/ui/Modal';
 import EmptyState from '../../components/ui/EmptyState';
 import { SkeletonTable } from '../../components/ui/Skeleton';
 import { formatDate } from '../../utils/formatters';
+import { usePageGsap } from '../../utils/animations';
 
 export default function HodCoordinatorsPage() {
   const toast = useToast();
+  const containerRef = useRef(null);
   const [loading, setLoading] = useState(true);
   const [departments, setDepartments] = useState([]);
   const [teachers, setTeachers] = useState([]);
@@ -30,6 +32,8 @@ export default function HodCoordinatorsPage() {
   const [editRemarks, setEditRemarks] = useState('');
   const [removeTarget, setRemoveTarget] = useState(null);
   const [actionLoading, setActionLoading] = useState(false);
+
+  usePageGsap(containerRef, [!loading]);
 
   const loadData = async () => {
     setLoading(true);
@@ -148,35 +152,37 @@ export default function HodCoordinatorsPage() {
   );
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+    <div ref={containerRef} className="space-y-6">
+      <div className="gsap-hero">
+        <h1 className="text-2xl font-extrabold tracking-tight text-[#29232A] dark:text-white">
           Coordinator Management
         </h1>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+        <p className="mt-1 text-sm text-[#81747C] dark:text-[#C9B7BF]">
           Dynamically assign, rotate, or remove semester No-Dues coordinators per department and
           academic year.
         </p>
       </div>
 
       {/* Assign New / Replace Coordinator Card */}
-      <div className="card-surface p-5 sm:p-6">
-        <div className="mb-4 flex items-center gap-2">
-          <Plus className="h-5 w-5 text-indigo-600" />
-          <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+      <div className="gsap-hero card-surface p-5 sm:p-6">
+        <div className="mb-4 flex items-center gap-2.5">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#F5E9ED] text-[#5B1835] dark:bg-[#2E1520] dark:text-[#DFB9C7]">
+            <Plus className="h-4.5 w-4.5" />
+          </div>
+          <h2 className="text-base font-bold text-[#29232A] dark:text-white">
             Assign Semester Coordinator
           </h2>
         </div>
 
         <form onSubmit={handleAssign} className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">
+            <label className="mb-1 block text-xs font-semibold text-[#5B1835] dark:text-[#DFB9C7]">
               Department / Branch
             </label>
             <select
               value={departmentId}
               onChange={(e) => setDepartmentId(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
+              className="input-burgundy py-2"
             >
               {departments.map((d) => (
                 <option key={d._id} value={d._id}>
@@ -187,13 +193,13 @@ export default function HodCoordinatorsPage() {
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">
+            <label className="mb-1 block text-xs font-semibold text-[#5B1835] dark:text-[#DFB9C7]">
               Academic Year
             </label>
             <select
               value={academicYear}
               onChange={(e) => setAcademicYear(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
+              className="input-burgundy py-2"
             >
               <option value="2025-2026">2025-2026</option>
               <option value="2026-2027">2026-2027</option>
@@ -202,13 +208,13 @@ export default function HodCoordinatorsPage() {
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">
+            <label className="mb-1 block text-xs font-semibold text-[#5B1835] dark:text-[#DFB9C7]">
               Semester
             </label>
             <select
               value={semester}
               onChange={(e) => setSemester(Number(e.target.value))}
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
+              className="input-burgundy py-2"
             >
               {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
                 <option key={s} value={s}>
@@ -219,14 +225,14 @@ export default function HodCoordinatorsPage() {
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">
+            <label className="mb-1 block text-xs font-semibold text-[#5B1835] dark:text-[#DFB9C7]">
               Department Teacher
             </label>
             <select
               value={teacherId}
               onChange={(e) => setTeacherId(e.target.value)}
               required
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
+              className="input-burgundy py-2"
             >
               <option value="">Select Teacher...</option>
               {teachers.map((t) => (
@@ -238,11 +244,7 @@ export default function HodCoordinatorsPage() {
           </div>
 
           <div className="flex items-end">
-            <button
-              type="submit"
-              disabled={submitting}
-              className="w-full rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-60"
-            >
+            <button type="submit" disabled={submitting} className="btn-primary w-full py-2">
               {submitting ? 'Assigning...' : 'Assign Coordinator'}
             </button>
           </div>
@@ -253,7 +255,7 @@ export default function HodCoordinatorsPage() {
               value={remarks}
               onChange={(e) => setRemarks(e.target.value)}
               placeholder="Optional assignment remarks (if an active coordinator exists for this semester, they will be replaced in history)"
-              className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
+              className="input-burgundy py-2"
             />
           </div>
         </form>
@@ -261,34 +263,36 @@ export default function HodCoordinatorsPage() {
 
       {/* Department Faculty Directory Preview */}
       <div className="card-surface p-5">
-        <h3 className="text-sm font-semibold text-slate-900 dark:text-white">
+        <h3 className="text-sm font-bold text-[#29232A] dark:text-white">
           Department Teachers ({teachers.length})
         </h3>
         <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {teachers.map((t) => (
             <div
               key={t._id}
-              className="rounded-xl border border-slate-200/80 p-3 dark:border-slate-800"
+              className="rounded-xl border border-[#EADCE2] bg-[#FFF9F7]/60 p-3.5 transition hover:border-[#C9829B] dark:border-[#3A222D] dark:bg-[#140A0F]"
             >
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <p className="text-sm font-semibold text-slate-900 dark:text-white">{t.name}</p>
-                  <p className="text-xs text-slate-500">{t.designation || 'Faculty'}</p>
+                  <p className="text-sm font-semibold text-[#29232A] dark:text-white">{t.name}</p>
+                  <p className="text-xs text-[#81747C]">{t.designation || 'Faculty'}</p>
                 </div>
-                <span className="font-mono text-[11px] text-slate-400">{t.employeeId}</span>
+                <span className="font-mono text-[11px] font-medium text-[#7B294B] dark:text-[#C9829B]">
+                  {t.employeeId}
+                </span>
               </div>
-              <div className="mt-2 flex flex-wrap gap-1">
+              <div className="mt-2.5 flex flex-wrap gap-1">
                 {t.activeCoordinations?.length ? (
                   t.activeCoordinations.map((c) => (
                     <span
                       key={c._id}
-                      className="rounded-md bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300"
+                      className="rounded-lg bg-[#5B1835] px-2 py-0.5 text-[10px] font-semibold text-white dark:bg-[#7B294B]"
                     >
                       Coord: Sem {c.semester} ({c.academicYear})
                     </span>
                   ))
                 ) : (
-                  <span className="text-[11px] text-slate-400">Regular Teacher</span>
+                  <span className="text-[11px] text-[#81747C]">Regular Teacher</span>
                 )}
               </div>
             </div>
@@ -298,13 +302,13 @@ export default function HodCoordinatorsPage() {
 
       {/* Tabs: Active vs History */}
       <div className="space-y-4">
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button
             onClick={() => setTab('ACTIVE')}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition ${
+            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${
               tab === 'ACTIVE'
-                ? 'bg-indigo-600 text-white'
-                : 'border border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300'
+                ? 'bg-[#5B1835] text-white shadow-soft'
+                : 'btn-secondary py-2'
             }`}
           >
             <UserCheck className="h-4 w-4" />
@@ -312,10 +316,10 @@ export default function HodCoordinatorsPage() {
           </button>
           <button
             onClick={() => setTab('HISTORY')}
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition ${
+            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${
               tab === 'HISTORY'
-                ? 'bg-indigo-600 text-white'
-                : 'border border-slate-200 bg-white text-slate-600 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300'
+                ? 'bg-[#5B1835] text-white shadow-soft'
+                : 'btn-secondary py-2'
             }`}
           >
             <History className="h-4 w-4" />
@@ -334,7 +338,7 @@ export default function HodCoordinatorsPage() {
           <div className="card-surface overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="border-b border-slate-200 bg-slate-50/70 text-xs uppercase text-slate-500 dark:border-slate-800 dark:bg-slate-800/50">
+                <thead className="table-head-burgundy">
                   <tr>
                     <th className="px-4 py-3">Coordinator</th>
                     <th className="px-4 py-3">Department</th>
@@ -344,28 +348,30 @@ export default function HodCoordinatorsPage() {
                     {tab === 'ACTIVE' && <th className="px-4 py-3 text-right">Actions</th>}
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                <tbody className="divide-y divide-[#EADCE2]/70 dark:divide-[#3A222D]">
                   {filteredAssignments.map((a) => (
-                    <tr key={a._id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/30">
+                    <tr key={a._id} className="table-row-burgundy">
                       <td className="px-4 py-3">
-                        <p className="font-semibold text-slate-900 dark:text-white">
+                        <p className="font-semibold text-[#29232A] dark:text-white">
                           {a.teacher?.name}
                         </p>
-                        <p className="text-xs text-slate-500">{a.teacher?.email}</p>
+                        <p className="text-xs text-[#81747C]">{a.teacher?.email}</p>
                       </td>
                       <td className="px-4 py-3">
-                        <span className="font-medium text-slate-700 dark:text-slate-200">
+                        <span className="font-medium text-[#29232A] dark:text-[#E7D8DF]">
                           {a.department?.name} ({a.department?.code})
                         </span>
                       </td>
                       <td className="px-4 py-3">
-                        <p className="font-medium">Semester {a.semester}</p>
-                        <p className="text-xs text-slate-500">{a.academicYear}</p>
+                        <p className="font-semibold text-[#5B1835] dark:text-[#DFB9C7]">
+                          Semester {a.semester}
+                        </p>
+                        <p className="text-xs text-[#81747C]">{a.academicYear}</p>
                       </td>
                       <td className="px-4 py-3">
                         <StatusBadge status={a.status} />
                       </td>
-                      <td className="px-4 py-3 text-xs text-slate-500">
+                      <td className="px-4 py-3 text-xs text-[#81747C]">
                         {formatDate(a.assignedAt)}
                         {a.endedAt && <div>Ended: {formatDate(a.endedAt)}</div>}
                       </td>
@@ -374,14 +380,14 @@ export default function HodCoordinatorsPage() {
                           <div className="inline-flex items-center gap-2">
                             <button
                               onClick={() => openChangeModal(a)}
-                              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                              className="btn-soft px-2.5 py-1.5 text-xs"
                             >
                               <RefreshCw className="h-3.5 w-3.5" />
                               Change
                             </button>
                             <button
                               onClick={() => setRemoveTarget(a)}
-                              className="inline-flex items-center gap-1 rounded-lg border border-rose-200 px-2.5 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50 dark:border-rose-900 dark:text-rose-400 dark:hover:bg-rose-950/40"
+                              className="inline-flex items-center gap-1 rounded-xl border border-rose-200 px-2.5 py-1.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-50 dark:border-rose-900 dark:text-rose-400 dark:hover:bg-rose-950/40"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                               Remove
@@ -411,14 +417,14 @@ export default function HodCoordinatorsPage() {
       >
         <form onSubmit={handleUpdateCoordinator} className="space-y-4">
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">
+            <label className="mb-1 block text-xs font-semibold text-[#5B1835] dark:text-[#DFB9C7]">
               Select New Coordinator
             </label>
             <select
               value={newTeacherId}
               onChange={(e) => setNewTeacherId(e.target.value)}
               required
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
+              className="input-burgundy py-2"
             >
               {teachers.map((t) => (
                 <option key={t._id} value={t._id}>
@@ -428,7 +434,7 @@ export default function HodCoordinatorsPage() {
             </select>
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300">
+            <label className="mb-1 block text-xs font-semibold text-[#5B1835] dark:text-[#DFB9C7]">
               Remarks
             </label>
             <input
@@ -436,22 +442,18 @@ export default function HodCoordinatorsPage() {
               value={editRemarks}
               onChange={(e) => setEditRemarks(e.target.value)}
               placeholder="Reason for rotation or update"
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
+              className="input-burgundy py-2"
             />
           </div>
           <div className="flex justify-end gap-3 pt-2">
             <button
               type="button"
               onClick={() => setEditTarget(null)}
-              className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-medium dark:border-slate-700"
+              className="btn-secondary px-4 py-2 text-sm"
             >
               Cancel
             </button>
-            <button
-              type="submit"
-              disabled={actionLoading}
-              className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
-            >
+            <button type="submit" disabled={actionLoading} className="btn-primary px-4 py-2 text-sm">
               {actionLoading ? 'Saving...' : 'Update Coordinator'}
             </button>
           </div>
