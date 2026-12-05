@@ -448,13 +448,8 @@ export default function TeacherDashboardPage() {
                     }
                     className="w-full bg-transparent font-semibold text-[#29232A] outline-none dark:text-white"
                   />
-<<<<<<< HEAD
-                  <p className="text-[10px] text-slate-500">
-                    Type: {t.type}
-=======
                   <p className="text-[10px] text-[#81747C]">
-                    Type: {t.type} {t.requiresUpload ? '• Upload Required' : ''}
->>>>>>> 42e0b97f23b6ea43d51d707b9e54d72e4b9ecf0a
+                    Type: {t.type}
                   </p>
                 </div>
                 <button
@@ -503,18 +498,6 @@ export default function TeacherDashboardPage() {
                 Add Task
               </button>
             </div>
-<<<<<<< HEAD
-=======
-            <label className="mt-2 inline-flex items-center gap-2 text-xs text-[#29232A] dark:text-[#E7D8DF]">
-              <input
-                type="checkbox"
-                checked={newTaskUpload}
-                onChange={(e) => setNewTaskUpload(e.target.checked)}
-                className="rounded border-[#C9829B]"
-              />
-              Require student file upload for this task
-            </label>
->>>>>>> 42e0b97f23b6ea43d51d707b9e54d72e4b9ecf0a
           </div>
 
           <div className="flex justify-end gap-2 pt-2">

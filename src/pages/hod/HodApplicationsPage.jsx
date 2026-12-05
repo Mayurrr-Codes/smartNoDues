@@ -394,141 +394,6 @@ export default function HodApplicationsPage() {
                 <option value="hod_queue">HOD Queue (Ready / Hold / Done)</option>
               </select>
 
-<<<<<<< HEAD
-        <div className="flex flex-wrap items-center gap-2">
-          <select
-            value={scope}
-            onChange={(e) => {
-              setScope(e.target.value);
-              setPage(1);
-            }}
-            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
-          >
-            <option value="all">All Students & Progress</option>
-            <option value="hod_queue">HOD Queue (Ready / Hold / Done)</option>
-          </select>
-
-          <select
-            value={status}
-            onChange={(e) => {
-              setStatus(e.target.value);
-              setPage(1);
-            }}
-            className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
-          >
-            <option value="ALL">All Statuses</option>
-            <option value="READY_FOR_HOD">Ready for HOD</option>
-            <option value="ON_HOLD">On Hold</option>
-            <option value="APPROVED">Approved</option>
-            <option value="REJECTED">Rejected</option>
-            <option value="UNDER_REVIEW">Under Review</option>
-            <option value="PENDING">Pending</option>
-          </select>
-        </div>
-      </div>
-
-      {loading ? (
-        <SkeletonTable rows={6} />
-      ) : applications.length === 0 ? (
-        <EmptyState
-          icon={ShieldCheck}
-          title="No applications match this filter"
-          description="Applications appear in the HOD queue automatically once all teachers and departments approve their clearances."
-        />
-      ) : (
-        <div className="card-surface overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50/70 text-xs uppercase text-slate-500 dark:border-slate-800 dark:bg-slate-800/50">
-                <tr>
-                  <th className="px-4 py-3">Application</th>
-                  <th className="px-4 py-3">Student</th>
-                  <th className="px-4 py-3">Dept / Sem</th>
-                  <th className="px-4 py-3">Clearance Progress</th>
-                  <th className="px-4 py-3">Fee Status</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3 text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                {applications.map((app) => (
-                  <tr key={app._id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/30">
-                    <td className="px-4 py-3">
-                      <p className="font-mono text-xs font-semibold text-indigo-600 dark:text-indigo-400">
-                        {app.applicationNumber}
-                      </p>
-                      <p className="text-[11px] text-slate-400">{formatDate(app.submittedAt)}</p>
-                    </td>
-                    <td className="px-4 py-3">
-                      <p className="font-semibold text-slate-900 dark:text-white">
-                        {app.student?.name}
-                      </p>
-                      <p className="font-mono text-xs text-slate-500">
-                        {app.student?.enrollmentNumber}
-                      </p>
-                    </td>
-                    <td className="px-4 py-3">
-                      <span className="font-medium">{app.department?.code}</span> • Sem {app.semester}
-                      <p className="text-xs text-slate-400">{app.academicYear}</p>
-                    </td>
-                    <td className="w-44 px-4 py-3">
-                      <ProgressBar value={app.overallProgress} size="sm" />
-                      {app.clearanceSummary && (
-                        <p className="mt-1 text-[10px] text-slate-500">
-                          {app.clearanceSummary.approved}/{app.clearanceSummary.total} cleared
-                          {app.clearanceSummary.rejected > 0
-                            ? ` • ${app.clearanceSummary.rejected} rejected`
-                            : ''}
-                        </p>
-                      )}
-                    </td>
-                    <td className="px-4 py-3">
-                      <StatusBadge status={app.feeVerification?.status || 'Under Verification'} />
-                    </td>
-                    <td className="px-4 py-3">
-                      <StatusBadge status={app.status} />
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <div className="inline-flex items-center gap-1.5">
-                        {app.status !== 'APPROVED' ? (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setQuickVerifyApp(app);
-                              setQuickVerifyRemarks('');
-                            }}
-                            className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-xs font-semibold text-white transition hover:bg-emerald-700"
-                          >
-                            <CheckCircle2 className="h-3.5 w-3.5" />
-                            Verify & Certify
-                          </button>
-                        ) : (
-                          app.certificate?.certificateId && (
-                            <a
-                              href={`${API_BASE_URL}/public/certificates/${app.certificate.certificateId}/pdf`}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300"
-                            >
-                              <Download className="h-3.5 w-3.5" />
-                              PDF
-                            </a>
-                          )
-                        )}
-                        <button
-                          onClick={() => openDetail(app._id)}
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-600 dark:bg-indigo-600 dark:hover:bg-indigo-700"
-                        >
-                          <Eye className="h-3.5 w-3.5" />
-                          Inspect
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-=======
               <select
                 value={status}
                 onChange={(e) => {
@@ -546,7 +411,6 @@ export default function HodApplicationsPage() {
                 <option value="PENDING">Pending</option>
               </select>
             </div>
->>>>>>> 42e0b97f23b6ea43d51d707b9e54d72e4b9ecf0a
           </div>
 
           {loading ? (
@@ -628,9 +492,11 @@ export default function HodApplicationsPage() {
                                 Verify & Certify
                               </button>
                             ) : (
-                              app.certificate?._id && (
+                              app.certificate?.certificateId && (
                                 <a
-                                  href={`${API_BASE_URL}/student/certificates/${app.certificate._id}/pdf`}
+                                  href={`${API_BASE_URL}/public/certificates/${app.certificate.certificateId}/pdf`}
+                                  target="_blank"
+                                  rel="noreferrer"
                                   className="inline-flex items-center gap-1 rounded-xl border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300"
                                 >
                                   <Download className="h-3.5 w-3.5" />
@@ -782,9 +648,8 @@ export default function HodApplicationsPage() {
                 </span>
               </div>
               {detail.application.certificate && (
-<<<<<<< HEAD
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                  <span className="font-mono text-xs font-bold text-emerald-700 dark:text-emerald-400">
                     Cert ID: {detail.application.certificate.certificateId}
                   </span>
                   <a
@@ -805,11 +670,6 @@ export default function HodApplicationsPage() {
                     Verify / QR Page
                   </a>
                 </div>
-=======
-                <span className="font-mono text-xs font-bold text-emerald-700 dark:text-emerald-400">
-                  Cert ID: {detail.application.certificate.certificateId}
-                </span>
->>>>>>> 42e0b97f23b6ea43d51d707b9e54d72e4b9ecf0a
               )}
             </div>
 

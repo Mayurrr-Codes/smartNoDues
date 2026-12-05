@@ -9,11 +9,8 @@ import {
   Lock,
   Mail,
   ShieldCheck,
-<<<<<<< HEAD
-  UserPlus,
-=======
   Sparkles,
->>>>>>> 42e0b97f23b6ea43d51d707b9e54d72e4b9ecf0a
+  UserPlus,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
@@ -218,7 +215,6 @@ export default function LoginPage() {
             </form>
           </div>
 
-<<<<<<< HEAD
           {/* HOD Registration Link */}
           <div className="mt-7 rounded-2xl border border-amber-200/80 bg-amber-50/60 p-4 dark:border-slate-800 dark:bg-slate-900">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -237,46 +233,14 @@ export default function LoginPage() {
                 <UserPlus className="h-3.5 w-3.5 text-amber-700 dark:text-amber-300" />
                 HOD Registration
               </Link>
-=======
-          {/* Quick Demo Credentials */}
-          <div className="card-surface mt-5 p-4">
-            <div className="mb-2.5 flex items-center justify-between">
-              <p className="text-xs font-bold text-[#29232A] dark:text-[#FFF9F7]">
-                Development Quick Login
-              </p>
-              <span className="rounded-lg bg-[#F5E9ED] px-2 py-0.5 font-mono text-[10px] font-semibold text-[#5B1835] dark:bg-[#2E1520] dark:text-[#DFB9C7]">
-                Password@123
-              </span>
-            </div>
-            <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-              {DEMO_ACCOUNTS.map((acc) => (
-                <button
-                  key={acc.email}
-                  type="button"
-                  onClick={() => fillDemo(acc.email)}
-                  className="rounded-xl border border-[#EADCE2] bg-[#FFF9F7]/60 px-2.5 py-2 text-left transition hover:border-[#C9829B] hover:bg-[#F5E9ED]/80 dark:border-[#3A222D] dark:bg-[#140A0F] dark:hover:border-[#7B294B] dark:hover:bg-[#2A141E]"
-                >
-                  <p className="text-xs font-semibold text-[#29232A] dark:text-[#FFF9F7]">
-                    {acc.label}
-                  </p>
-                  <p className="truncate text-[10px] text-[#81747C] dark:text-[#B9A4AE]">
-                    {acc.desc}
-                  </p>
-                </button>
-              ))}
->>>>>>> 42e0b97f23b6ea43d51d707b9e54d72e4b9ecf0a
             </div>
           </div>
 
           <div className="mt-5 text-center lg:hidden">
-<<<<<<< HEAD
-            <Link to="/verify" className="text-xs font-medium text-amber-800 hover:underline dark:text-amber-300">
-=======
             <Link
               to="/verify"
-              className="text-xs font-semibold text-[#5B1835] hover:underline dark:text-[#DFB9C7]"
+              className="text-xs font-medium text-amber-800 hover:underline dark:text-amber-300"
             >
->>>>>>> 42e0b97f23b6ea43d51d707b9e54d72e4b9ecf0a
               Verify a Digital No-Dues Certificate →
             </Link>
           </div>

@@ -789,17 +789,6 @@ export default function CoordinatorFormBuilderPage() {
                   Add {name}
                 </button>
               ))}
-<<<<<<< HEAD
-=======
-              <button
-                type="button"
-                onClick={() => addDeptClearance('')}
-                className="btn-primary px-3 py-1.5 text-xs"
-              >
-                <Building2 className="h-3.5 w-3.5" />
-                Custom Unit
-              </button>
->>>>>>> 42e0b97f23b6ea43d51d707b9e54d72e4b9ecf0a
             </div>
           </div>
 
