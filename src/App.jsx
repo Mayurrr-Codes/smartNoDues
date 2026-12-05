@@ -1,3 +1,4 @@
+import { Component } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider } from './context/ToastContext';
@@ -7,6 +8,7 @@ import ProtectedRoute from './routes/ProtectedRoute';
 import DashboardLayout from './layouts/DashboardLayout';
 
 import LoginPage from './pages/auth/LoginPage';
+import HodRegisterPage from './pages/auth/HodRegisterPage';
 import ChangePasswordPage from './pages/auth/ChangePasswordPage';
 import VerifyCertificatePage from './pages/public/VerifyCertificatePage';
 
@@ -31,24 +33,65 @@ import StudentApplicationsPage from './pages/student/StudentApplicationsPage';
 import StudentApplicationDetailPage from './pages/student/StudentApplicationDetailPage';
 import StudentCertificatesPage from './pages/student/StudentCertificatesPage';
 
+class AppErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { hasError: false, message: '' };
+  }
+  static getDerivedStateFromError(error) {
+    return { hasError: true, message: error?.message || 'Unexpected application error.' };
+  }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="flex min-h-screen flex-col items-center justify-center bg-[#fffdf7] px-4 text-center">
+          <img src="/iist-logo.png" alt="IIST Logo" className="mb-4 h-14 w-14 rounded-full object-contain" />
+          <h1 className="text-lg font-bold text-slate-900">Something went wrong</h1>
+          <p className="mt-1 max-w-md text-xs text-slate-600">{this.state.message}</p>
+          <button
+            type="button"
+            onClick={() => window.location.assign('/login')}
+            className="mt-4 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-amber-300"
+          >
+            Return to Login
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 function RootRedirect() {
   const { user, loading, getDefaultRoute } = useAuth();
-  if (loading) return null;
+  if (loading) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[#fffdf7] px-4 text-center">
+        <img src="/iist-logo.png" alt="IIST Logo" className="mb-3 h-14 w-14 animate-pulse rounded-full object-contain" />
+        <p className="text-xs font-semibold tracking-wide text-slate-700">
+          INDORE INSTITUTE OF SCIENCE AND TECHNOLOGY, INDORE
+        </p>
+        <p className="mt-1 text-[11px] text-amber-700">Loading Smart No-Dues Portal...</p>
+      </div>
+    );
+  }
   if (!user) return <Navigate to="/login" replace />;
   return <Navigate to={getDefaultRoute(user)} replace />;
 }
 
 export default function App() {
   return (
-    <ThemeProvider>
-      <ToastProvider>
-        <AuthProvider>
-          <NotificationProvider>
-            <BrowserRouter>
-              <Routes>
-                <Route path="/" element={<RootRedirect />} />
-                <Route path="/login" element={<LoginPage />} />
-                <Route path="/verify" element={<VerifyCertificatePage />} />
+    <AppErrorBoundary>
+      <ThemeProvider>
+        <ToastProvider>
+          <AuthProvider>
+            <NotificationProvider>
+              <BrowserRouter>
+                <Routes>
+                  <Route path="/" element={<RootRedirect />} />
+                  <Route path="/login" element={<LoginPage />} />
+                  <Route path="/register-hod" element={<HodRegisterPage />} />
+                  <Route path="/verify" element={<VerifyCertificatePage />} />
                 <Route path="/verify/:certificateId" element={<VerifyCertificatePage />} />
 
                 {/* Forced / Authenticated Password Change */}
@@ -133,5 +176,6 @@ export default function App() {
         </AuthProvider>
       </ToastProvider>
     </ThemeProvider>
+    </AppErrorBoundary>
   );
 }

@@ -11,19 +11,11 @@ import {
   Lock,
   Mail,
   ShieldCheck,
+  UserPlus,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { getErrorMessage } from '../../services/api';
-
-const DEMO_ACCOUNTS = [
-  { label: 'HOD', email: 'hod@college.edu', desc: 'Full Admin & Final Approval' },
-  { label: 'Coordinator + Teacher', email: 'teacher1@college.edu', desc: 'CSE Sem 6 Form Builder' },
-  { label: 'Teacher', email: 'teacher3@college.edu', desc: 'Subject & Library Verifier' },
-  { label: 'Student (Approved)', email: 'student1@college.edu', desc: 'View Digital Certificate' },
-  { label: 'Student (Rejected)', email: 'student3@college.edu', desc: 'Resubmit Clearance' },
-  { label: 'Student (New Form)', email: 'student6@college.edu', desc: 'Apply Fresh No-Dues' },
-];
 
 export default function LoginPage() {
   const { user, login, getDefaultRoute } = useAuth();
@@ -35,7 +27,6 @@ export default function LoginPage() {
   const {
     register,
     handleSubmit,
-    setValue,
     formState: { errors },
   } = useForm({
     defaultValues: { email: '', password: '' },
@@ -56,11 +47,6 @@ export default function LoginPage() {
     } finally {
       setSubmitting(false);
     }
-  };
-
-  const fillDemo = (email) => {
-    setValue('email', email, { shouldValidate: true });
-    setValue('password', 'Password@123', { shouldValidate: true });
   };
 
   return (
@@ -203,35 +189,29 @@ export default function LoginPage() {
             </button>
           </form>
 
-          {/* Quick Demo Credentials */}
-          <div className="mt-7 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-            <div className="mb-2.5 flex items-center justify-between">
-              <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">
-                Development Quick Login
-              </p>
-              <span className="rounded bg-slate-100 px-2 py-0.5 font-mono text-[10px] text-slate-600 dark:bg-slate-800 dark:text-slate-400">
-                Password@123
-              </span>
-            </div>
-            <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-              {DEMO_ACCOUNTS.map((acc) => (
-                <button
-                  key={acc.email}
-                  type="button"
-                  onClick={() => fillDemo(acc.email)}
-                  className="rounded-lg border border-slate-200/80 px-2.5 py-2 text-left transition hover:border-indigo-300 hover:bg-indigo-50/50 dark:border-slate-800 dark:hover:border-indigo-700 dark:hover:bg-indigo-950/30"
-                >
-                  <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                    {acc.label}
-                  </p>
-                  <p className="truncate text-[10px] text-slate-500">{acc.desc}</p>
-                </button>
-              ))}
+          {/* HOD Registration Link */}
+          <div className="mt-7 rounded-2xl border border-amber-200/80 bg-amber-50/60 p-4 dark:border-slate-800 dark:bg-slate-900">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="text-xs font-bold text-slate-900 dark:text-slate-100">
+                  New Head of Department?
+                </p>
+                <p className="mt-0.5 text-[11px] text-slate-600 dark:text-slate-400">
+                  Self-registration is available exclusively for HOD accounts.
+                </p>
+              </div>
+              <Link
+                to="/register-hod"
+                className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-amber-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-900 shadow-2xs transition hover:bg-amber-100/70 dark:border-amber-700 dark:bg-slate-800 dark:text-amber-300"
+              >
+                <UserPlus className="h-3.5 w-3.5 text-amber-700 dark:text-amber-300" />
+                HOD Registration
+              </Link>
             </div>
           </div>
 
           <div className="mt-5 text-center lg:hidden">
-            <Link to="/verify" className="text-xs font-medium text-indigo-600 hover:underline">
+            <Link to="/verify" className="text-xs font-medium text-amber-800 hover:underline dark:text-amber-300">
               Verify a Digital No-Dues Certificate →
             </Link>
           </div>

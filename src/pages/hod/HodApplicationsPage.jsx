@@ -484,9 +484,11 @@ export default function HodApplicationsPage() {
                             Verify & Certify
                           </button>
                         ) : (
-                          app.certificate?._id && (
+                          app.certificate?.certificateId && (
                             <a
-                              href={`${API_BASE_URL}/student/certificates/${app.certificate._id}/pdf`}
+                              href={`${API_BASE_URL}/public/certificates/${app.certificate.certificateId}/pdf`}
+                              target="_blank"
+                              rel="noreferrer"
                               className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-300"
                             >
                               <Download className="h-3.5 w-3.5" />
@@ -633,9 +635,28 @@ export default function HodApplicationsPage() {
                 </span>
               </div>
               {detail.application.certificate && (
-                <span className="font-mono text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                  Cert ID: {detail.application.certificate.certificateId}
-                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-mono text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                    Cert ID: {detail.application.certificate.certificateId}
+                  </span>
+                  <a
+                    href={`${API_BASE_URL}/public/certificates/${detail.application.certificate.certificateId}/pdf`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-700"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    Download PDF
+                  </a>
+                  <a
+                    href={`/verify/${detail.application.certificate.certificateId}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                  >
+                    Verify / QR Page
+                  </a>
+                </div>
               )}
             </div>
 

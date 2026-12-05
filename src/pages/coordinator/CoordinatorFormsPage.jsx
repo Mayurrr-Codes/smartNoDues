@@ -247,7 +247,6 @@ export default function CoordinatorFormsPage() {
                           className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] text-slate-700 dark:bg-slate-800 dark:text-slate-300"
                         >
                           {r.label}
-                          {r.requiresUpload ? ' (Upload)' : ''}
                         </span>
                       ))}
                     </div>

@@ -54,6 +54,7 @@ export default function HodStudentRegistrationPage() {
   const [departmentId, setDepartmentId] = useState(defaultDeptId);
   const [semester, setSemester] = useState(6);
   const [academicYear, setAcademicYear] = useState('2025-2026');
+  const [batch, setBatch] = useState('2023-27');
 
   // Bulk Upload & Preview State
   const fileInputRef = useRef(null);
@@ -295,6 +296,7 @@ export default function HodStudentRegistrationPage() {
         departmentId: departmentId || undefined,
         semester: Number(semester) || 6,
         academicYear,
+        batch: batch.trim() || '2023-27',
         fileName: uploadedMeta?.fileName || 'manual-preview',
         fileType: uploadedMeta?.fileType || 'csv',
         idempotencyKey: bulkIdempotencyKey,
@@ -350,6 +352,7 @@ export default function HodStudentRegistrationPage() {
         departmentId: departmentId || undefined,
         semester: Number(semester) || 6,
         academicYear,
+        batch: batch.trim() || '2023-27',
         idempotencyKey: singleIdempotencyKey,
       });
 
@@ -512,7 +515,7 @@ export default function HodStudentRegistrationPage() {
 
       {/* Shared Academic Context Selector for Bulk & Single */}
       {activeTab !== 'history' && (
-        <div className="card-surface grid grid-cols-1 gap-4 p-4 sm:grid-cols-3">
+        <div className="card-surface grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 lg:grid-cols-4">
           <div>
             <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">
               Department
@@ -554,7 +557,19 @@ export default function HodStudentRegistrationPage() {
               value={academicYear}
               onChange={(e) => setAcademicYear(e.target.value)}
               placeholder="2025-2026"
-              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-indigo-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-amber-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-500">
+              Batch (e.g. 2023-27)
+            </label>
+            <input
+              type="text"
+              value={batch}
+              onChange={(e) => setBatch(e.target.value)}
+              placeholder="2023-27"
+              className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 outline-none focus:border-amber-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
             />
           </div>
         </div>

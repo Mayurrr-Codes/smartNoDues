@@ -17,21 +17,13 @@ import { useToast } from '../../context/ToastContext';
 const PRESET_SUBJECT_REQS = [
   { key: 'assignment', label: 'Assignment Completion', type: 'assignment', required: true, requiresUpload: false },
   { key: 'presentation', label: 'Presentation Completion', type: 'presentation', required: true, requiresUpload: false },
-  { key: 'practical', label: 'Practical Completion', type: 'practical', required: true, requiresUpload: true },
-  { key: 'lab_record', label: 'Lab Record Submission', type: 'lab_record', required: true, requiresUpload: true },
+  { key: 'practical', label: 'Practical Completion', type: 'practical', required: true, requiresUpload: false },
+  { key: 'lab_record', label: 'Lab Record Submission', type: 'lab_record', required: true, requiresUpload: false },
   { key: 'attendance', label: 'Attendance Clearance', type: 'attendance', required: true, requiresUpload: false },
   { key: 'project', label: 'Project Work', type: 'project', required: true, requiresUpload: false },
 ];
 
-const DEPT_PRESETS = [
-  'Library',
-  'Accounts',
-  'Computer Lab',
-  'Sports',
-  'Hostel',
-  'Department',
-  'Project',
-];
+const DEPT_PRESETS = ['Accounts'];
 
 export default function CoordinatorFormBuilderPage() {
   const { id } = useParams();
@@ -74,17 +66,10 @@ export default function CoordinatorFormBuilderPage() {
   const [subjects, setSubjects] = useState([]);
   const [departmentClearances, setDepartmentClearances] = useState([
     {
-      departmentName: 'Library',
-      assignedVerifier: '',
-      requirements: [
-        { key: 'books', label: 'All Books Returned & No Pending Fines', type: 'custom', required: true, requiresUpload: false },
-      ],
-    },
-    {
       departmentName: 'Accounts',
       assignedVerifier: '',
       requirements: [
-        { key: 'ledger', label: 'Fee Ledger & Caution Deposit Clearance', type: 'custom', required: true, requiresUpload: true },
+        { key: 'ledger', label: 'Fee Ledger & Caution Deposit Clearance', type: 'custom', required: true, requiresUpload: false },
       ],
     },
   ]);
@@ -236,21 +221,6 @@ export default function CoordinatorFormBuilderPage() {
           : [...s.requirements, { ...preset }];
         return { ...s, requirements: nextReqs };
       })
-    );
-  };
-
-  const toggleReqUpload = (subIdx, reqKey) => {
-    setSubjects((prev) =>
-      prev.map((s, i) =>
-        i !== subIdx
-          ? s
-          : {
-              ...s,
-              requirements: s.requirements.map((r) =>
-                r.key === reqKey ? { ...r, requiresUpload: !r.requiresUpload } : r
-              ),
-            }
-      )
     );
   };
 
@@ -732,7 +702,7 @@ export default function CoordinatorFormBuilderPage() {
                 </div>
               </div>
 
-              {/* Selected requirements with upload toggle */}
+              {/* Selected requirements */}
               {sub.requirements.length > 0 && (
                 <div className="space-y-1.5 rounded-xl bg-slate-50 p-3 dark:bg-slate-800/40">
                   {sub.requirements.map((req) => (
@@ -743,14 +713,6 @@ export default function CoordinatorFormBuilderPage() {
                       <span className="font-medium text-slate-700 dark:text-slate-200">
                         • {req.label}
                       </span>
-                      <label className="flex items-center gap-1.5 text-slate-500">
-                        <input
-                          type="checkbox"
-                          checked={Boolean(req.requiresUpload)}
-                          onChange={() => toggleReqUpload(idx, req.key)}
-                        />
-                        Expect File Upload
-                      </label>
                     </div>
                   ))}
                 </div>
@@ -801,8 +763,11 @@ export default function CoordinatorFormBuilderPage() {
       {step === 3 && (
         <div className="space-y-4">
           <div className="card-surface p-4">
-            <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
-              Quick-Add Institutional Clearance Unit
+            <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-slate-500">
+              Accounts Clearance (HOD Only)
+            </p>
+            <p className="mb-3 text-xs text-slate-500">
+              Only the Accounts unit is included in institutional clearances, and it is visible to and cleared exclusively by the HOD.
             </p>
             <div className="flex flex-wrap gap-2">
               {DEPT_PRESETS.map((name) => (
@@ -810,20 +775,12 @@ export default function CoordinatorFormBuilderPage() {
                   key={name}
                   type="button"
                   onClick={() => addDeptClearance(name)}
-                  className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-indigo-300 hover:bg-indigo-50/50 dark:border-slate-700 dark:text-slate-200"
+                  className="inline-flex items-center gap-1 rounded-xl border border-amber-300 bg-amber-50/60 px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-amber-100 dark:border-slate-700 dark:text-slate-200"
                 >
                   <Plus className="h-3.5 w-3.5" />
-                  {name}
+                  Add {name}
                 </button>
               ))}
-              <button
-                type="button"
-                onClick={() => addDeptClearance('')}
-                className="inline-flex items-center gap-1 rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
-              >
-                <Building2 className="h-3.5 w-3.5" />
-                Custom Unit
-              </button>
             </div>
           </div>
 
@@ -846,21 +803,22 @@ export default function CoordinatorFormBuilderPage() {
                 <input
                   type="text"
                   value={deptClr.departmentName}
-                  onChange={(e) => updateDeptField(idx, 'departmentName', e.target.value)}
-                  placeholder="Unit Name (e.g., Library, Hostel, Sports)"
-                  className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
+                  readOnly
+                  className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-semibold text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                 />
                 <select
                   value={deptClr.assignedVerifier}
                   onChange={(e) => updateDeptField(idx, 'assignedVerifier', e.target.value)}
                   className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
                 >
-                  <option value="">Assign Verifier...</option>
-                  {resources.verifiers.map((v) => (
-                    <option key={v._id} value={v._id}>
-                      {v.name} ({v.department?.code} • {v.role})
-                    </option>
-                  ))}
+                  <option value="">Assign HOD for Accounts...</option>
+                  {resources.verifiers
+                    .filter((v) => v.role === 'HOD')
+                    .map((v) => (
+                      <option key={v._id} value={v._id}>
+                        {v.name} ({v.department?.code} • {v.role})
+                      </option>
+                    ))}
                 </select>
               </div>
 

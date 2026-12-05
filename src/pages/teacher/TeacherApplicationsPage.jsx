@@ -384,7 +384,6 @@ export default function TeacherApplicationsPage() {
                       </p>
                       <p className="text-[11px] text-slate-400">
                         {reqItem.required ? 'Mandatory' : 'Optional'}
-                        {reqItem.requiresUpload ? ' • File Upload Expected' : ''}
                       </p>
                     </div>
                     {activeItem.status !== 'APPROVED' &&
