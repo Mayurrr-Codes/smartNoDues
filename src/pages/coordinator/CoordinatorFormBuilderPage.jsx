@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import api, { getErrorMessage } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
+import { usePageGsap } from '../../utils/animations';
 
 const PRESET_SUBJECT_REQS = [
   { key: 'assignment', label: 'Assignment Completion', type: 'assignment', required: true, requiresUpload: false },
@@ -30,6 +31,7 @@ export default function CoordinatorFormBuilderPage() {
   const isEdit = Boolean(id);
   const navigate = useNavigate();
   const toast = useToast();
+  const containerRef = useRef(null);
 
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(true);
@@ -369,28 +371,34 @@ export default function CoordinatorFormBuilderPage() {
     }
   };
 
+  usePageGsap(containerRef, [step]);
+
   if (loading) {
-    return <div className="py-12 text-center text-sm text-slate-500">Loading Form Builder...</div>;
+    return (
+      <div className="py-12 text-center text-sm text-[#81747C]">
+        Loading Form Builder...
+      </div>
+    );
   }
 
   const findPersonName = (list, personId) =>
     list.find((p) => p._id === personId)?.name || 'Unassigned';
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div ref={containerRef} className="space-y-6">
+      <div className="gsap-hero flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <button
             onClick={() => navigate('/coordinator/forms')}
-            className="rounded-xl border border-slate-200 p-2 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300"
+            className="btn-secondary p-2.5"
           >
             <ArrowLeft className="h-4 w-4" />
           </button>
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+            <h1 className="text-2xl font-extrabold tracking-tight text-[#29232A] dark:text-white">
               {isEdit ? 'Edit No-Dues Form Draft' : 'Dynamic No-Dues Form Builder'}
             </h1>
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-[#81747C] dark:text-[#C9B7BF]">
               Configure academic subjects, requirement checklists, and multi-department clearances.
             </p>
           </div>
@@ -411,8 +419,8 @@ export default function CoordinatorFormBuilderPage() {
             onClick={() => setStep(item.n)}
             className={`rounded-xl px-3 py-2.5 text-xs font-semibold transition sm:text-sm ${
               step === item.n
-                ? 'bg-indigo-600 text-white shadow-sm'
-                : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+                ? 'bg-[#5B1835] text-white shadow-soft'
+                : 'text-[#81747C] hover:bg-[#F5E9ED] hover:text-[#5B1835] dark:text-[#C9B7BF] dark:hover:bg-[#2E1520]'
             }`}
           >
             {item.label}
@@ -591,7 +599,7 @@ export default function CoordinatorFormBuilderPage() {
             <button
               type="button"
               onClick={() => setStep(2)}
-              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
+              className="btn-primary px-5 py-2.5"
             >
               Next: Configure Subjects
               <ArrowRight className="h-4 w-4" />
@@ -625,7 +633,7 @@ export default function CoordinatorFormBuilderPage() {
             <button
               type="button"
               onClick={addBlankSubject}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700"
+              className="btn-primary px-4 py-2"
             >
               <Plus className="h-4 w-4" />
               Add Custom Subject
@@ -690,8 +698,8 @@ export default function CoordinatorFormBuilderPage() {
                         onClick={() => toggleSubjectPresetReq(idx, preset)}
                         className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition ${
                           active
-                            ? 'border-indigo-500 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300'
-                            : 'border-slate-200 text-slate-600 dark:border-slate-700 dark:text-slate-400'
+                            ? 'border-[#5B1835] bg-[#F5E9ED] text-[#5B1835] dark:border-[#C9829B] dark:bg-[#2E1520] dark:text-[#DFB9C7]'
+                            : 'border-[#EADCE2] text-[#81747C] hover:border-[#C9829B] dark:border-[#3A222D] dark:text-[#B9A4AE]'
                         }`}
                       >
                         {active && <Check className="h-3 w-3" />}
@@ -750,7 +758,7 @@ export default function CoordinatorFormBuilderPage() {
             <button
               type="button"
               onClick={() => setStep(3)}
-              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
+              className="btn-primary px-5 py-2.5"
             >
               Next: Department Clearances
               <ArrowRight className="h-4 w-4" />
@@ -781,6 +789,17 @@ export default function CoordinatorFormBuilderPage() {
                   Add {name}
                 </button>
               ))}
+<<<<<<< HEAD
+=======
+              <button
+                type="button"
+                onClick={() => addDeptClearance('')}
+                className="btn-primary px-3 py-1.5 text-xs"
+              >
+                <Building2 className="h-3.5 w-3.5" />
+                Custom Unit
+              </button>
+>>>>>>> 42e0b97f23b6ea43d51d707b9e54d72e4b9ecf0a
             </div>
           </div>
 
@@ -860,7 +879,7 @@ export default function CoordinatorFormBuilderPage() {
             <button
               type="button"
               onClick={() => setStep(4)}
-              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
+              className="btn-primary px-5 py-2.5"
             >
               <Eye className="h-4 w-4" />
               Preview Complete Form

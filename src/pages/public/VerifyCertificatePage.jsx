@@ -1,23 +1,26 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   AlertTriangle,
   ArrowLeft,
   CheckCircle2,
-  GraduationCap,
   Search,
   ShieldCheck,
 } from 'lucide-react';
 import api, { getErrorMessage } from '../../services/api';
 import { formatDate } from '../../utils/formatters';
+import { usePageGsap } from '../../utils/animations';
 
 export default function VerifyCertificatePage() {
   const { certificateId } = useParams();
   const navigate = useNavigate();
+  const containerRef = useRef(null);
   const [inputId, setInputId] = useState(certificateId || '');
   const [loading, setLoading] = useState(false);
   const [certificate, setCertificate] = useState(null);
   const [error, setError] = useState('');
+
+  usePageGsap(containerRef, []);
 
   useEffect(() => {
     if (!certificateId) {
@@ -50,12 +53,15 @@ export default function VerifyCertificatePage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#fffdf7] px-4 py-10 dark:bg-slate-950">
+    <div
+      ref={containerRef}
+      className="min-h-screen bg-gradient-to-b from-[#FFF9F7] via-[#FFF9F7] to-[#F5E9ED]/70 px-4 py-10 dark:from-[#12090D] dark:to-[#1B0E14]"
+    >
       <div className="mx-auto max-w-2xl">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
           <Link
             to="/login"
-            className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-amber-700 dark:text-slate-400"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-[#5B1835] hover:underline dark:text-[#DFB9C7]"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to Portal
@@ -64,29 +70,29 @@ export default function VerifyCertificatePage() {
             <img
               src="/iist-logo.png"
               alt="IIST Logo"
-              className="h-9 w-9 shrink-0 rounded-full object-contain drop-shadow-2xs"
+              className="h-10 w-10 shrink-0 rounded-full border border-[#EADCE2] bg-white object-contain p-0.5 shadow-2xs"
             />
             <div className="text-right">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-900 dark:text-amber-400">
+              <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#5B1835] dark:text-[#DFB9C7]">
                 INDORE INSTITUTE OF SCIENCE AND TECHNOLOGY, INDORE
               </p>
-              <p className="text-xs font-semibold text-amber-700 dark:text-slate-300">
+              <p className="text-xs font-semibold text-[#81747C]">
                 Official Certificate Verification
               </p>
             </div>
           </div>
         </div>
 
-        <div className="card-surface border-amber-200/80 p-6 sm:p-8">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
+        <div className="gsap-hero card-surface p-6 shadow-elevated sm:p-8">
+          <div className="flex items-center gap-3.5">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#F5E9ED] text-[#5B1835] dark:bg-[#2E1520] dark:text-[#DFB9C7]">
               <ShieldCheck className="h-6 w-6" />
             </div>
             <div>
-              <h1 className="text-xl font-bold text-slate-900 dark:text-white">
+              <h1 className="text-xl font-extrabold text-[#29232A] dark:text-white">
                 Public Certificate Verification
               </h1>
-              <p className="text-sm text-slate-500 dark:text-slate-400">
+              <p className="text-sm text-[#81747C] dark:text-[#C9B7BF]">
                 Verify the authenticity of a college-issued digital No-Dues certificate.
               </p>
             </div>
@@ -94,26 +100,23 @@ export default function VerifyCertificatePage() {
 
           <form onSubmit={handleLookup} className="mt-6 flex flex-col gap-3 sm:flex-row">
             <div className="relative flex-1">
-              <Search className="absolute left-3.5 top-3 h-4.5 w-4.5 text-slate-400" />
+              <Search className="absolute left-3.5 top-3 h-4.5 w-4.5 text-[#81747C]" />
               <input
                 type="text"
                 value={inputId}
                 onChange={(e) => setInputId(e.target.value)}
-                placeholder="Enter Certificate ID (e.g., AIET-ND-2026-S6-CSE-...)"
-                className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                placeholder="Enter Certificate ID (e.g., IIST-ND-2026-S6-CSE-...)"
+                className="input-burgundy pl-10 pr-4"
               />
             </div>
-            <button
-              type="submit"
-              className="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700"
-            >
+            <button type="submit" className="btn-primary px-5 py-2.5">
               Verify ID
             </button>
           </form>
 
           {loading && (
             <div className="mt-8 flex items-center justify-center py-8">
-              <div className="h-7 w-7 animate-spin rounded-full border-2 border-indigo-600 border-t-transparent" />
+              <div className="h-7 w-7 animate-spin rounded-full border-2 border-[#5B1835] border-t-transparent dark:border-[#C9829B]" />
             </div>
           )}
 
@@ -128,29 +131,29 @@ export default function VerifyCertificatePage() {
           )}
 
           {!loading && certificate && (
-            <div className="mt-6 space-y-5 rounded-2xl border border-slate-200 bg-slate-50/60 p-5 dark:border-slate-800 dark:bg-slate-950/50">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4 dark:border-slate-800">
+            <div className="soft-rose-panel mt-6 space-y-5 p-5">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EADCE2] pb-4 dark:border-[#3A222D]">
                 <div className="flex items-center gap-2.5">
                   <CheckCircle2
                     className={`h-6 w-6 ${
-                      certificate.isValid ? 'text-emerald-500' : 'text-rose-500'
+                      certificate.isValid ? 'text-emerald-600' : 'text-rose-500'
                     }`}
                   />
                   <div>
-                    <p className="text-sm font-bold text-slate-900 dark:text-white">
+                    <p className="text-sm font-bold text-[#29232A] dark:text-white">
                       {certificate.isValid
                         ? 'Authentic & Valid Certificate'
                         : 'Certificate Revoked / Invalid'}
                     </p>
-                    <p className="font-mono text-xs text-slate-500">
+                    <p className="font-mono text-xs text-[#5B1835] dark:text-[#DFB9C7]">
                       {certificate.certificateId}
                     </p>
                   </div>
                 </div>
                 <span
-                  className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                  className={`rounded-full px-3 py-1 text-xs font-bold ${
                     certificate.isValid
-                      ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
+                      ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
                       : 'bg-rose-100 text-rose-700'
                   }`}
                 >
@@ -160,38 +163,38 @@ export default function VerifyCertificatePage() {
 
               <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
                 <div>
-                  <p className="text-xs text-slate-500">Institution</p>
-                  <p className="font-semibold text-slate-900 dark:text-slate-100">
+                  <p className="text-xs text-[#81747C]">Institution</p>
+                  <p className="font-semibold text-[#29232A] dark:text-[#FFF9F7]">
                     {certificate.collegeName}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-slate-500">Student Name</p>
-                  <p className="font-semibold text-slate-900 dark:text-slate-100">
+                  <p className="text-xs text-[#81747C]">Student Name</p>
+                  <p className="font-semibold text-[#29232A] dark:text-[#FFF9F7]">
                     {certificate.studentName}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-slate-500">Enrollment Number</p>
-                  <p className="font-mono font-semibold text-slate-900 dark:text-slate-100">
+                  <p className="text-xs text-[#81747C]">Enrollment Number</p>
+                  <p className="font-mono font-semibold text-[#5B1835] dark:text-[#DFB9C7]">
                     {certificate.enrollmentNumber}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-slate-500">Department</p>
-                  <p className="font-semibold text-slate-900 dark:text-slate-100">
+                  <p className="text-xs text-[#81747C]">Department</p>
+                  <p className="font-semibold text-[#29232A] dark:text-[#FFF9F7]">
                     {certificate.departmentName}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-slate-500">Semester / Session</p>
-                  <p className="font-semibold text-slate-900 dark:text-slate-100">
+                  <p className="text-xs text-[#81747C]">Semester / Session</p>
+                  <p className="font-semibold text-[#29232A] dark:text-[#FFF9F7]">
                     Semester {certificate.semester} • {certificate.academicYear}
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-slate-500">Approved By (HOD) & Date</p>
-                  <p className="font-semibold text-slate-900 dark:text-slate-100">
+                  <p className="text-xs text-[#81747C]">Approved By (HOD) & Date</p>
+                  <p className="font-semibold text-[#29232A] dark:text-[#FFF9F7]">
                     {certificate.hodName} ({formatDate(certificate.approvalDate)})
                   </p>
                 </div>

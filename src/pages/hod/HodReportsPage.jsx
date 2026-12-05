@@ -1,13 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Download, FileSpreadsheet, FileText } from 'lucide-react';
 import api, { API_BASE_URL, getErrorMessage } from '../../services/api';
 import { useToast } from '../../context/ToastContext';
 import StatusBadge from '../../components/ui/StatusBadge';
 import EmptyState from '../../components/ui/EmptyState';
 import { SkeletonTable } from '../../components/ui/Skeleton';
+import { usePageGsap } from '../../utils/animations';
 
 export default function HodReportsPage() {
   const toast = useToast();
+  const containerRef = useRef(null);
   const [departments, setDepartments] = useState([]);
   const [departmentId, setDepartmentId] = useState('');
   const [semester, setSemester] = useState('');
@@ -15,6 +17,8 @@ export default function HodReportsPage() {
   const [status, setStatus] = useState('ALL');
   const [rows, setRows] = useState([]);
   const [loading, setLoading] = useState(true);
+
+  usePageGsap(containerRef, [!loading]);
 
   useEffect(() => {
     api
@@ -56,29 +60,23 @@ export default function HodReportsPage() {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+    <div ref={containerRef} className="space-y-6">
+      <div className="gsap-hero flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-2xl font-extrabold tracking-tight text-[#29232A] dark:text-white">
             Institutional Reports & Exports
           </h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-sm text-[#81747C] dark:text-[#C9B7BF]">
             Generate semester-wise, department-wise, pending, and approved No-Dues reports.
           </p>
         </div>
 
         <div className="flex flex-wrap gap-2.5">
-          <a
-            href={buildDownloadUrl('csv')}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-2xs transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
-          >
+          <a href={buildDownloadUrl('csv')} className="btn-secondary">
             <FileSpreadsheet className="h-4 w-4 text-emerald-600" />
             Export CSV / Excel
           </a>
-          <a
-            href={buildDownloadUrl('pdf')}
-            className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700"
-          >
+          <a href={buildDownloadUrl('pdf')} className="btn-primary">
             <Download className="h-4 w-4" />
             Download PDF
           </a>
@@ -86,11 +84,11 @@ export default function HodReportsPage() {
       </div>
 
       {/* Filters */}
-      <div className="card-surface grid grid-cols-1 gap-3 p-4 sm:grid-cols-4">
+      <div className="card-surface grid grid-cols-1 gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4">
         <select
           value={departmentId}
           onChange={(e) => setDepartmentId(e.target.value)}
-          className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
+          className="input-burgundy py-2"
         >
           <option value="">All Departments</option>
           {departments.map((d) => (
@@ -103,7 +101,7 @@ export default function HodReportsPage() {
         <select
           value={semester}
           onChange={(e) => setSemester(e.target.value)}
-          className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
+          className="input-burgundy py-2"
         >
           <option value="">All Semesters</option>
           {[1, 2, 3, 4, 5, 6, 7, 8].map((s) => (
@@ -116,7 +114,7 @@ export default function HodReportsPage() {
         <select
           value={academicYear}
           onChange={(e) => setAcademicYear(e.target.value)}
-          className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
+          className="input-burgundy py-2"
         >
           <option value="">All Academic Years</option>
           <option value="2025-2026">2025-2026</option>
@@ -126,7 +124,7 @@ export default function HodReportsPage() {
         <select
           value={status}
           onChange={(e) => setStatus(e.target.value)}
-          className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-900"
+          className="input-burgundy py-2"
         >
           <option value="ALL">All Statuses</option>
           <option value="APPROVED">Approved Students</option>
@@ -149,7 +147,7 @@ export default function HodReportsPage() {
         <div className="card-surface overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-200 bg-slate-50/70 text-xs uppercase text-slate-500 dark:border-slate-800 dark:bg-slate-800/50">
+              <thead className="table-head-burgundy">
                 <tr>
                   <th className="px-4 py-3">App No</th>
                   <th className="px-4 py-3">Student</th>
@@ -161,27 +159,34 @@ export default function HodReportsPage() {
                   <th className="px-4 py-3">Certificate ID</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-[#EADCE2]/70 dark:divide-[#3A222D]">
                 {rows.map((r) => (
-                  <tr key={r.applicationNumber} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/30">
-                    <td className="px-4 py-3 font-mono text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+                  <tr key={r.applicationNumber} className="table-row-burgundy">
+                    <td className="px-4 py-3 font-mono text-xs font-bold text-[#5B1835] dark:text-[#DFB9C7]">
                       {r.applicationNumber}
                     </td>
-                    <td className="px-4 py-3 font-medium text-slate-900 dark:text-white">
+                    <td className="px-4 py-3 font-semibold text-[#29232A] dark:text-white">
                       {r.studentName}
                     </td>
-                    <td className="px-4 py-3 font-mono text-xs">{r.enrollmentNumber}</td>
-                    <td className="px-4 py-3 text-xs">
-                      {r.departmentCode} • Sem {r.semester} ({r.academicYear})
+                    <td className="px-4 py-3 font-mono text-xs text-[#81747C]">
+                      {r.enrollmentNumber}
                     </td>
-                    <td className="px-4 py-3 font-semibold">{r.progress}%</td>
+                    <td className="px-4 py-3 text-xs">
+                      <span className="font-semibold text-[#7B294B] dark:text-[#C9829B]">
+                        {r.departmentCode}
+                      </span>{' '}
+                      • Sem {r.semester} ({r.academicYear})
+                    </td>
+                    <td className="px-4 py-3 font-bold text-[#5B1835] dark:text-[#DFB9C7]">
+                      {r.progress}%
+                    </td>
                     <td className="px-4 py-3">
                       <StatusBadge status={r.feeStatus} />
                     </td>
                     <td className="px-4 py-3">
                       <StatusBadge status={r.status} />
                     </td>
-                    <td className="px-4 py-3 font-mono text-xs text-slate-500">
+                    <td className="px-4 py-3 font-mono text-xs text-[#81747C]">
                       {r.certificateId}
                     </td>
                   </tr>

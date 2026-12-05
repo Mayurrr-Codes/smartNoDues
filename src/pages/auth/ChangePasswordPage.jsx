@@ -1,14 +1,16 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CheckCircle2, Eye, EyeOff, KeyRound, Lock, LogOut, ShieldAlert } from 'lucide-react';
 import api, { getErrorMessage } from '../../services/api';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
+import { usePageGsap } from '../../utils/animations';
 
 export default function ChangePasswordPage() {
   const { user, setUser, logout, getDefaultRoute } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
+  const containerRef = useRef(null);
 
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -16,6 +18,8 @@ export default function ChangePasswordPage() {
   const [showCurrent, setShowCurrent] = useState(false);
   const [showNew, setShowNew] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+
+  usePageGsap(containerRef, []);
 
   const checks = useMemo(
     () => [
@@ -62,18 +66,21 @@ export default function ChangePasswordPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-10 dark:bg-slate-950">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-xl sm:p-8 dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex items-center justify-between gap-3">
+    <div
+      ref={containerRef}
+      className="flex min-h-screen items-center justify-center bg-gradient-to-br from-[#FFF9F7] via-[#F5E9ED]/55 to-[#FFF9F7] px-4 py-10 dark:from-[#12090D] dark:to-[#1B0E14]"
+    >
+      <div className="gsap-hero card-surface w-full max-w-md p-6 shadow-elevated sm:p-8">
+        <div className="flex items-center justify-between gap-3 border-b border-[#EADCE2]/80 pb-4 dark:border-[#3A222D]">
           <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F5E9ED] text-[#5B1835] dark:bg-[#2E1520] dark:text-[#DFB9C7]">
               <KeyRound className="h-5 w-5" />
             </div>
-            <div>
-              <h1 className="text-lg font-bold text-slate-900 dark:text-white">
+            <div className="min-w-0">
+              <h1 className="text-lg font-bold text-[#29232A] dark:text-white">
                 Set New Password
               </h1>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
+              <p className="truncate text-xs text-[#81747C] dark:text-[#C9B7BF]">
                 {user?.name} ({user?.email})
               </p>
             </div>
@@ -82,7 +89,7 @@ export default function ChangePasswordPage() {
           <button
             type="button"
             onClick={handleLogout}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+            className="btn-secondary px-2.5 py-1.5 text-xs"
           >
             <LogOut className="h-3.5 w-3.5" />
             Sign Out
@@ -101,23 +108,23 @@ export default function ChangePasswordPage() {
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           <div>
-            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300">
+            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[#5B1835] dark:text-[#DFB9C7]">
               Temporary / Current Password
             </label>
             <div className="relative">
-              <Lock className="absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
+              <Lock className="absolute left-3.5 top-3 h-4 w-4 text-[#81747C]" />
               <input
                 type={showCurrent ? 'text' : 'password'}
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 placeholder="Enter temporary password"
                 required
-                className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-10 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                className="input-burgundy pl-10 pr-10"
               />
               <button
                 type="button"
                 onClick={() => setShowCurrent((s) => !s)}
-                className="absolute right-3 top-2.5 rounded p-1 text-slate-400 hover:text-slate-600"
+                className="absolute right-3 top-2.5 rounded p-1 text-[#81747C] hover:text-[#5B1835]"
               >
                 {showCurrent ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
@@ -125,23 +132,23 @@ export default function ChangePasswordPage() {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300">
+            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[#5B1835] dark:text-[#DFB9C7]">
               New Password
             </label>
             <div className="relative">
-              <Lock className="absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
+              <Lock className="absolute left-3.5 top-3 h-4 w-4 text-[#81747C]" />
               <input
                 type={showNew ? 'text' : 'password'}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="Create strong password (12+ chars)"
                 required
-                className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-10 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                className="input-burgundy pl-10 pr-10"
               />
               <button
                 type="button"
                 onClick={() => setShowNew((s) => !s)}
-                className="absolute right-3 top-2.5 rounded p-1 text-slate-400 hover:text-slate-600"
+                className="absolute right-3 top-2.5 rounded p-1 text-[#81747C] hover:text-[#5B1835]"
               >
                 {showNew ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
@@ -149,24 +156,24 @@ export default function ChangePasswordPage() {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-300">
+            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-[#5B1835] dark:text-[#DFB9C7]">
               Confirm New Password
             </label>
             <div className="relative">
-              <Lock className="absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
+              <Lock className="absolute left-3.5 top-3 h-4 w-4 text-[#81747C]" />
               <input
                 type={showNew ? 'text' : 'password'}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Re-enter new password"
                 required
-                className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm text-slate-900 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                className="input-burgundy pl-10 pr-4"
               />
             </div>
           </div>
 
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950/60">
-            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+          <div className="soft-rose-panel p-3.5">
+            <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-[#5B1835] dark:text-[#DFB9C7]">
               Password Requirements
             </p>
             <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
@@ -175,8 +182,8 @@ export default function ChangePasswordPage() {
                   key={item.label}
                   className={`flex items-center gap-1.5 text-xs ${
                     item.ok
-                      ? 'font-medium text-emerald-600 dark:text-emerald-400'
-                      : 'text-slate-500 dark:text-slate-400'
+                      ? 'font-semibold text-emerald-700 dark:text-emerald-400'
+                      : 'text-[#81747C] dark:text-[#B9A4AE]'
                   }`}
                 >
                   <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
@@ -189,7 +196,7 @@ export default function ChangePasswordPage() {
           <button
             type="submit"
             disabled={submitting || !allValid}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className="btn-primary w-full py-2.5"
           >
             {submitting ? 'Updating Password...' : 'Update Password & Continue'}
           </button>

@@ -10,10 +10,12 @@ export default function ProtectedRoute({
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 dark:bg-slate-950">
+      <div className="flex min-h-screen items-center justify-center bg-[#FFF9F7] dark:bg-[#12090D]">
         <div className="flex flex-col items-center gap-3">
-          <div className="h-9 w-9 animate-spin rounded-full border-2 border-indigo-600 border-t-transparent" />
-          <p className="text-sm font-medium text-slate-500">Loading workspace...</p>
+          <div className="h-10 w-10 animate-spin rounded-full border-2 border-[#5B1835] border-t-transparent dark:border-[#C9829B] dark:border-t-transparent" />
+          <p className="text-sm font-semibold text-[#81747C] dark:text-[#C9B7BF]">
+            Loading workspace...
+          </p>
         </div>
       </div>
     );
