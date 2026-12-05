@@ -1,10 +1,33 @@
 import axios from 'axios';
 
-export const API_BASE_URL =
-  import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+export const API_BASE_URL = (
+  import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
+).replace(/\/+$/, '');
 
-export const SOCKET_URL =
-  import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000';
+export const SOCKET_URL = (
+  import.meta.env.VITE_SOCKET_URL || API_BASE_URL.replace(/\/api$/, '')
+).replace(/\/+$/, '');
+
+const TOKEN_STORAGE_KEY = 'snd_access_token';
+
+export const getAccessToken = () => {
+  try {
+    return sessionStorage.getItem(TOKEN_STORAGE_KEY) || '';
+  } catch {
+    return '';
+  }
+};
+
+export const setAccessToken = (token) => {
+  try {
+    if (token) sessionStorage.setItem(TOKEN_STORAGE_KEY, token);
+    else sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+  } catch {
+    // ignore storage restrictions
+  }
+};
+
+export const clearAccessToken = () => setAccessToken('');
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -12,6 +35,14 @@ const api = axios.create({
   headers: {
     'Content-Type': 'application/json',
   },
+});
+
+api.interceptors.request.use((config) => {
+  const token = getAccessToken();
+  if (token && !config.headers.Authorization) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
 });
 
 let isRefreshing = false;
@@ -46,14 +77,18 @@ api.interceptors.response.use(
       isRefreshing = true;
 
       try {
-        await axios.post(
+        const { data } = await axios.post(
           `${API_BASE_URL}/auth/refresh`,
           {},
           { withCredentials: true }
         );
+        if (data?.accessToken) {
+          setAccessToken(data.accessToken);
+        }
         processQueue(null);
         return api(originalRequest);
       } catch (refreshError) {
+        clearAccessToken();
         processQueue(refreshError, null);
         return Promise.reject(refreshError);
       } finally {

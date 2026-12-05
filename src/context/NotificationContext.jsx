@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { io } from 'socket.io-client';
-import api, { SOCKET_URL } from '../services/api';
+import api, { getAccessToken, SOCKET_URL } from '../services/api';
 import { useAuth } from './AuthContext';
 import { useToast } from './ToastContext';
 
@@ -41,8 +41,10 @@ export const NotificationProvider = ({ children }) => {
 
     fetchNotifications();
 
+    const token = getAccessToken();
     const socket = io(SOCKET_URL, {
       withCredentials: true,
+      auth: token ? { token } : undefined,
       transports: ['websocket', 'polling'],
     });
     socketRef.current = socket;
