@@ -64,38 +64,38 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#f8f6f2] dark:bg-slate-950">
+    <div className="flex min-h-screen bg-[#fffdf7] dark:bg-slate-950">
       {/* Left Brand Showcase */}
-      <div className="relative hidden w-1/2 flex-col justify-between overflow-hidden bg-[#5e1419] p-12 text-white lg:flex">
+      <div className="relative hidden w-1/2 flex-col justify-between overflow-hidden border-r border-amber-200/80 bg-gradient-to-br from-amber-50 via-[#fffdf2] to-amber-100/75 p-12 text-slate-900 lg:flex">
         <div className="relative z-10 flex items-center gap-3.5">
           <img
             src="/iist-logo.png"
             alt="IIST Indore Logo"
-            className="h-12 w-12 rounded-full bg-white p-0.5 object-contain shadow-md"
+            className="h-14 w-14 shrink-0 rounded-full object-contain drop-shadow-sm"
           />
           <div>
-            <p className="text-base font-bold tracking-tight text-white">
+            <p className="text-base font-bold tracking-tight text-slate-900">
               INDORE INSTITUTE OF SCIENCE AND TECHNOLOGY, INDORE
             </p>
-            <p className="text-xs font-medium text-amber-200/90">
+            <p className="text-xs font-semibold text-amber-800">
               Smart No-Dues &amp; Clearance Management Portal
             </p>
           </div>
         </div>
 
         <div className="relative z-10 max-w-lg space-y-6">
-          <span className="inline-flex items-center gap-2 rounded-full border border-amber-300/35 bg-amber-400/10 px-3 py-1 text-xs font-medium text-amber-100">
-            <ShieldCheck className="h-3.5 w-3.5 text-amber-300" />
+          <span className="inline-flex items-center gap-2 rounded-full border border-amber-300 bg-white/80 px-3 py-1 text-xs font-semibold text-amber-900 shadow-2xs">
+            <ShieldCheck className="h-3.5 w-3.5 text-amber-600" />
             Official Institutional Clearance System
           </span>
-          <h1 className="text-4xl font-bold leading-tight tracking-tight">
+          <h1 className="text-4xl font-bold leading-tight tracking-tight text-slate-900">
             Seamless No-Dues Clearance from Subject Faculty to Final HOD Certificate.
           </h1>
-          <p className="text-sm leading-relaxed text-rose-100/85">
+          <p className="text-sm leading-relaxed text-slate-600">
             Semester-wise coordinator management, teacher-defined unit tasks, multi-department
             clearances, fee verification, and instant QR-verified digital certificates.
           </p>
-          <div className="grid grid-cols-2 gap-3 pt-2 text-xs text-amber-100/90">
+          <div className="grid grid-cols-2 gap-3 pt-2 text-xs font-medium text-slate-700">
             {[
               'Dynamic Coordinator Roles',
               'Teacher Unit Task Builder',
@@ -103,16 +103,16 @@ export default function LoginPage() {
               'QR-Verified PDF Certificates',
             ].map((feat) => (
               <div key={feat} className="flex items-center gap-2">
-                <CheckCircle2 className="h-4 w-4 text-amber-300" />
+                <CheckCircle2 className="h-4 w-4 text-rose-600" />
                 <span>{feat}</span>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="relative z-10 flex items-center justify-between border-t border-white/15 pt-4 text-xs text-rose-100/75">
+        <div className="relative z-10 flex items-center justify-between border-t border-amber-200/80 pt-4 text-xs text-slate-600">
           <span>© {new Date().getFullYear()} Indore Institute of Science &amp; Technology, Indore</span>
-          <Link to="/verify" className="font-medium text-amber-200 hover:text-white">
+          <Link to="/verify" className="font-semibold text-slate-900 hover:text-amber-700">
             Public Certificate Verification →
           </Link>
         </div>
@@ -129,13 +129,13 @@ export default function LoginPage() {
             <img
               src="/iist-logo.png"
               alt="IIST Logo"
-              className="h-11 w-11 rounded-full bg-white p-0.5 object-contain shadow-sm"
+              className="h-11 w-11 shrink-0 rounded-full object-contain drop-shadow-2xs"
             />
             <div>
               <p className="text-sm font-bold text-slate-900 dark:text-white">
                 INDORE INSTITUTE OF SCIENCE AND TECHNOLOGY, INDORE
               </p>
-              <p className="text-xs text-slate-500">Smart No-Dues Portal</p>
+              <p className="text-xs font-medium text-amber-700 dark:text-amber-300">Smart No-Dues Portal</p>
             </div>
           </div>
 
@@ -157,7 +157,7 @@ export default function LoginPage() {
                   type="email"
                   placeholder="name@college.edu"
                   {...register('email', { required: 'Email is required' })}
-                  className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                  className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm text-slate-900 outline-none transition focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                 />
               </div>
               {errors.email && (
@@ -178,7 +178,7 @@ export default function LoginPage() {
                     required: 'Password is required',
                     minLength: { value: 6, message: 'Minimum 6 characters' },
                   })}
-                  className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-11 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                  className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-11 text-sm text-slate-900 outline-none transition focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                 />
                 <button
                   type="button"
@@ -196,7 +196,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#7b1e24] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#64171c] disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-amber-300 shadow-sm transition hover:bg-slate-800 disabled:opacity-60"
             >
               {submitting ? 'Signing in...' : 'Sign In'}
               {!submitting && <ArrowRight className="h-4 w-4" />}

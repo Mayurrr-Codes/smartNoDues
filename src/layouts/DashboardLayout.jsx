@@ -153,14 +153,14 @@ export default function DashboardLayout() {
           <img
             src="/iist-logo.png"
             alt="IIST Indore Logo"
-            className="h-9 w-9 shrink-0 rounded-full bg-white p-0.5 object-contain shadow-sm ring-1 ring-slate-200 dark:ring-slate-700"
+            className="h-9 w-9 shrink-0 rounded-full object-contain drop-shadow-2xs"
           />
           {(!collapsed || isMobile) && (
             <div className="min-w-0">
-              <p className="truncate text-xs font-bold tracking-tight text-[#7b1e24] dark:text-amber-300">
+              <p className="truncate text-xs font-bold tracking-tight text-slate-900 dark:text-amber-300">
                 IIST, INDORE
               </p>
-              <p className="truncate text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              <p className="truncate text-[11px] font-medium text-amber-700 dark:text-slate-400">
                 Smart No-Dues Portal
               </p>
             </div>
@@ -205,8 +205,8 @@ export default function DashboardLayout() {
                     className={({ isActive }) =>
                       `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
                         isActive
-                          ? 'bg-[#7b1e24]/10 text-[#7b1e24] shadow-2xs dark:bg-amber-950/40 dark:text-amber-300'
-                          : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-100'
+                          ? 'bg-amber-100/80 text-slate-900 font-semibold border border-amber-300/60 shadow-2xs dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800/50'
+                          : 'text-slate-600 hover:bg-amber-50/60 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/70 dark:hover:text-slate-100'
                       }`
                     }
                     title={collapsed && !isMobile ? item.label : undefined}
@@ -228,7 +228,7 @@ export default function DashboardLayout() {
               <p className="truncate text-xs font-semibold text-slate-900 dark:text-slate-100">
                 {user.name}
               </p>
-              <span className="rounded-md bg-indigo-100 px-1.5 py-0.5 text-[10px] font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+              <span className="rounded-md bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-900 dark:bg-amber-950 dark:text-amber-300">
                 {user.isCoordinator ? 'COORDINATOR' : user.role}
               </span>
             </div>
@@ -250,7 +250,7 @@ export default function DashboardLayout() {
   );
 
   return (
-    <div className="flex min-h-screen bg-[#f8f6f2] dark:bg-slate-950">
+    <div className="flex min-h-screen bg-[#fffdf7] dark:bg-slate-950">
       {/* Desktop Sidebar */}
       <aside
         className={`hidden shrink-0 border-r border-slate-200 bg-white transition-all duration-200 lg:block dark:border-slate-800 dark:bg-slate-900 ${
@@ -302,7 +302,7 @@ export default function DashboardLayout() {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            <span className="hidden text-xs font-bold tracking-wide text-[#7b1e24] xl:inline-block dark:text-amber-300">
+            <span className="hidden text-xs font-bold tracking-wide text-slate-900 xl:inline-block dark:text-amber-300">
               INDORE INSTITUTE OF SCIENCE AND TECHNOLOGY, INDORE
             </span>
             <Link
