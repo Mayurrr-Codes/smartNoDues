@@ -36,7 +36,6 @@ export default function TeacherDashboardPage() {
   const [taskList, setTaskList] = useState([]);
   const [newTaskLabel, setNewTaskLabel] = useState('');
   const [newTaskType, setNewTaskType] = useState('assignment');
-  const [newTaskUpload, setNewTaskUpload] = useState(false);
   const [savingTasks, setSavingTasks] = useState(false);
 
   const loadAssignments = async () => {
@@ -69,7 +68,6 @@ export default function TeacherDashboardPage() {
     );
     setNewTaskLabel('');
     setNewTaskType('assignment');
-    setNewTaskUpload(false);
   };
 
   const handleAddCustomTask = () => {
@@ -85,11 +83,10 @@ export default function TeacherDashboardPage() {
         label,
         type: newTaskType,
         required: true,
-        requiresUpload: newTaskUpload,
+        requiresUpload: false,
       },
     ]);
     setNewTaskLabel('');
-    setNewTaskUpload(false);
   };
 
   const handleSaveTasks = async (e) => {

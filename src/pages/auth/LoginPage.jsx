@@ -11,7 +11,6 @@ import {
   Mail,
   RefreshCw,
   ShieldCheck,
-  Sparkles,
   UserPlus,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
