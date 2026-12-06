@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import {
@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
-import api, { getErrorMessage } from '../../services/api';
+import api, { API_BASE_URL, getErrorMessage } from '../../services/api';
 import { usePageGsap } from '../../utils/animations';
 import { Modal } from '../../components/ui/Modal';
 
@@ -39,6 +39,11 @@ export default function LoginPage() {
   const [forgotLoading, setForgotLoading] = useState(false);
 
   usePageGsap(containerRef, []);
+
+  // Silently warm up sleeping backend (e.g., Render free tier) while user is on login page
+  useEffect(() => {
+    fetch(`${API_BASE_URL}/health`).catch(() => {});
+  }, []);
 
   const {
     register,

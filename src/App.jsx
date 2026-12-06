@@ -1,4 +1,4 @@
-import { Component } from 'react';
+import { Component, Suspense, lazy } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider } from './context/ToastContext';
@@ -12,26 +12,35 @@ import HodRegisterPage from './pages/auth/HodRegisterPage';
 import ChangePasswordPage from './pages/auth/ChangePasswordPage';
 import VerifyCertificatePage from './pages/public/VerifyCertificatePage';
 
-import HodDashboardPage from './pages/hod/HodDashboardPage';
-import HodCoordinatorsPage from './pages/hod/HodCoordinatorsPage';
-import HodApplicationsPage from './pages/hod/HodApplicationsPage';
-import HodReportsPage from './pages/hod/HodReportsPage';
-import HodStudentRegistrationPage from './pages/hod/HodStudentRegistrationPage';
-import HodTeacherRegistrationPage from './pages/hod/HodTeacherRegistrationPage';
+const HodDashboardPage = lazy(() => import('./pages/hod/HodDashboardPage'));
+const HodCoordinatorsPage = lazy(() => import('./pages/hod/HodCoordinatorsPage'));
+const HodApplicationsPage = lazy(() => import('./pages/hod/HodApplicationsPage'));
+const HodReportsPage = lazy(() => import('./pages/hod/HodReportsPage'));
+const HodStudentRegistrationPage = lazy(() => import('./pages/hod/HodStudentRegistrationPage'));
+const HodTeacherRegistrationPage = lazy(() => import('./pages/hod/HodTeacherRegistrationPage'));
 
-import CoordinatorDashboardPage from './pages/coordinator/CoordinatorDashboardPage';
-import CoordinatorFormsPage from './pages/coordinator/CoordinatorFormsPage';
-import CoordinatorFormBuilderPage from './pages/coordinator/CoordinatorFormBuilderPage';
-import CoordinatorStudentsPage from './pages/coordinator/CoordinatorStudentsPage';
+const CoordinatorDashboardPage = lazy(() => import('./pages/coordinator/CoordinatorDashboardPage'));
+const CoordinatorFormsPage = lazy(() => import('./pages/coordinator/CoordinatorFormsPage'));
+const CoordinatorFormBuilderPage = lazy(() => import('./pages/coordinator/CoordinatorFormBuilderPage'));
+const CoordinatorStudentsPage = lazy(() => import('./pages/coordinator/CoordinatorStudentsPage'));
 
-import TeacherDashboardPage from './pages/teacher/TeacherDashboardPage';
-import TeacherApplicationsPage from './pages/teacher/TeacherApplicationsPage';
+const TeacherDashboardPage = lazy(() => import('./pages/teacher/TeacherDashboardPage'));
+const TeacherApplicationsPage = lazy(() => import('./pages/teacher/TeacherApplicationsPage'));
 
-import StudentDashboardPage from './pages/student/StudentDashboardPage';
-import StudentFormsPage from './pages/student/StudentFormsPage';
-import StudentApplicationsPage from './pages/student/StudentApplicationsPage';
-import StudentApplicationDetailPage from './pages/student/StudentApplicationDetailPage';
-import StudentCertificatesPage from './pages/student/StudentCertificatesPage';
+const StudentDashboardPage = lazy(() => import('./pages/student/StudentDashboardPage'));
+const StudentFormsPage = lazy(() => import('./pages/student/StudentFormsPage'));
+const StudentApplicationsPage = lazy(() => import('./pages/student/StudentApplicationsPage'));
+const StudentApplicationDetailPage = lazy(() => import('./pages/student/StudentApplicationDetailPage'));
+const StudentCertificatesPage = lazy(() => import('./pages/student/StudentCertificatesPage'));
+
+function PageLoader() {
+  return (
+    <div className="flex min-h-[50vh] flex-col items-center justify-center px-4 text-center">
+      <img src="/iist-logo.png" alt="IIST Logo" className="mb-3 h-11 w-11 animate-pulse rounded-full object-contain" />
+      <p className="text-xs font-medium text-slate-600 dark:text-slate-300">Loading workspace...</p>
+    </div>
+  );
+}
 
 class AppErrorBoundary extends Component {
   constructor(props) {
@@ -87,7 +96,8 @@ export default function App() {
           <AuthProvider>
             <NotificationProvider>
               <BrowserRouter>
-                <Routes>
+                <Suspense fallback={<PageLoader />}>
+                  <Routes>
                   <Route path="/" element={<RootRedirect />} />
                   <Route path="/login" element={<LoginPage />} />
                   <Route path="/register-hod" element={<HodRegisterPage />} />
@@ -171,6 +181,7 @@ export default function App() {
 
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
+              </Suspense>
             </BrowserRouter>
           </NotificationProvider>
         </AuthProvider>

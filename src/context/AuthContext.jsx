@@ -1,5 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import api, { clearAccessToken, setAccessToken } from '../services/api';
+import api, {
+  clearAccessToken,
+  getAccessToken,
+  hasSessionHint,
+  setAccessToken,
+  setSessionHint,
+} from '../services/api';
 
 const AuthContext = createContext(null);
 
@@ -8,11 +14,18 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
 
   const fetchMe = useCallback(async () => {
+    if (!getAccessToken() && !hasSessionHint()) {
+      setUser(null);
+      setLoading(false);
+      return null;
+    }
     try {
       const { data } = await api.get('/auth/me');
       setUser(data.user);
+      setSessionHint(true);
       return data.user;
     } catch {
+      clearAccessToken();
       setUser(null);
       return null;
     } finally {

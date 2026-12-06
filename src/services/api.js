@@ -9,6 +9,24 @@ export const SOCKET_URL = (
 ).replace(/\/+$/, '');
 
 const TOKEN_STORAGE_KEY = 'snd_access_token';
+const SESSION_HINT_KEY = 'snd_has_session';
+
+export const hasSessionHint = () => {
+  try {
+    return localStorage.getItem(SESSION_HINT_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
+
+export const setSessionHint = (active) => {
+  try {
+    if (active) localStorage.setItem(SESSION_HINT_KEY, '1');
+    else localStorage.removeItem(SESSION_HINT_KEY);
+  } catch {
+    // ignore storage restrictions
+  }
+};
 
 export const getAccessToken = () => {
   try {
@@ -20,14 +38,21 @@ export const getAccessToken = () => {
 
 export const setAccessToken = (token) => {
   try {
-    if (token) sessionStorage.setItem(TOKEN_STORAGE_KEY, token);
-    else sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+    if (token) {
+      sessionStorage.setItem(TOKEN_STORAGE_KEY, token);
+      setSessionHint(true);
+    } else {
+      sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+    }
   } catch {
     // ignore storage restrictions
   }
 };
 
-export const clearAccessToken = () => setAccessToken('');
+export const clearAccessToken = () => {
+  setAccessToken('');
+  setSessionHint(false);
+};
 
 const api = axios.create({
   baseURL: API_BASE_URL,
